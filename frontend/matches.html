@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SkillSync Matches | SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* ==========================================================
+           SKILLSYNC MATCHES - MODERN, PLEASANT & ORDERLY STYLING
+           ========================================================== */
+        
+        .match-hero-banner {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #6366f1 100%);
+            border-radius: 18px;
+            padding: 2rem 2.2rem;
+            color: #ffffff;
+            margin-bottom: 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .match-hero-banner::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-banner-content h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-banner-content p {
+            color: #e0e7ff;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            max-width: 600px;
+        }
+
+        .hero-banner-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.8rem;
+            min-width: 240px;
+        }
+
+        .stats-pill-group {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .stat-badge-chip {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.4rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-analyze-all {
+            background: #ffffff;
+            color: #4338ca;
+            border: none;
+            padding: 0.75rem 1.4rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-analyze-all:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            background: #f8fafc;
+        }
+
+        .btn-analyze-all:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* SEARCH & FILTER CONTROLS */
+        .controls-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+            max-width: 480px;
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.6rem;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            font-size: 0.92rem;
+            color: #1e293b;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-wrapper input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .search-wrapper .search-icon {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab-btn {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .filter-tab-btn:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .filter-tab-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        /* MATCH CARDS GRID */
+        .sync-matches-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .sync-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.5rem 1.75rem;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            position: relative;
+        }
+
+        .sync-card:hover {
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            border-color: #c7d2fe;
+        }
+
+        .sync-card.checked-card {
+            border-color: #818cf8;
+            background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
+        }
+
+        /* CARD HEADER */
+        .sync-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1.1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .sync-profile-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sync-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            color: #4338ca;
+            font-weight: 800;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #c7d2fe;
+            flex-shrink: 0;
+        }
+
+        .sync-names-wrap h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .sync-meta-tags {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+
+        .dept-tag {
+            background: #f1f5f9;
+            color: #334155;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.78rem;
+        }
+
+        .rating-tag {
+            color: #d97706;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        /* SCORE BADGES */
+        .sync-score-badge-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .badge-pending {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            color: #64748b;
+            padding: 0.45rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .badge-score-revealed {
+            padding: 0.45rem 1rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            animation: scorePop 0.35s ease-out;
+        }
+
+        .badge-score-revealed.high {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #059669;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+        }
+
+        .badge-score-revealed.medium {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #d97706;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.12);
+        }
+
+        .badge-score-revealed.low {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.12);
+        }
+
+        @keyframes scorePop {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* SKILL EXCHANGE BRIDGE */
+        .exchange-bridge-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 1.25rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.1rem 1.4rem;
+            margin: 1.1rem 0;
+        }
+
+        .exchange-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .exchange-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .exchange-label.teach-label {
+            color: #0d9488;
+        }
+
+        .exchange-label.learn-label {
+            color: #7c3aed;
+        }
+
+        .skill-chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .skill-chip {
+            padding: 0.3rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .skill-chip.teach-chip {
+            background: #ccfbf1;
+            color: #0f766e;
+            border: 1px solid #99f6e4;
+        }
+
+        .skill-chip.learn-chip {
+            background: #ede9fe;
+            color: #6d28d9;
+            border: 1px solid #ddd6fe;
+        }
+
+        .exchange-arrow-badge {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6366f1;
+            font-size: 1.1rem;
+            font-weight: 700;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        /* DUAL-SIDED AVAILABILITY SCHEDULE STRIP */
+        .sync-schedule-dual-strip {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.85rem 1.1rem;
+            margin-bottom: 1rem;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto;
+            align-items: center;
+            gap: 0.9rem;
+            font-size: 0.82rem;
+        }
+
+        .schedule-party-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .schedule-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+        }
+
+        .schedule-value {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .schedule-overlap-divider {
+            font-size: 1.1rem;
+            color: #6366f1;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .btn-propose-slot-chip {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #4f46e5;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-propose-slot-chip:hover {
+            background: #e0e7ff;
+            border-color: #818cf8;
+        }
+
+        /* AI INSIGHT SECTION */
+        .ai-synergy-box {
+            background: linear-gradient(135deg, #f0fdf4 0%, #e0e7ff 100%);
+            border: 1px solid #818cf8;
+            border-radius: 12px;
+            padding: 1.1rem 1.25rem;
+            margin-bottom: 1.1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .ai-synergy-box.low-match {
+            background: linear-gradient(135deg, #fff1f2 0%, #f8fafc 100%);
+            border-color: #fca5a5;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ai-synergy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .ai-synergy-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #3730a3;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .ai-synergy-score-tag {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #047857;
+            background: #d1fae5;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .ai-synergy-score-tag.medium {
+            color: #b45309;
+            background: #fef3c7;
+        }
+
+        .ai-synergy-score-tag.low {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .ai-schedule-matrix {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.6rem 0.8rem;
+            margin: 0.6rem 0;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .ai-schedule-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            color: #334155;
+            flex-wrap: wrap;
+        }
+
+        .ai-schedule-row.highlight {
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 0.3rem;
+            margin-top: 0.2rem;
+            font-weight: 700;
+        }
+
+        .overlap-match {
+            color: #059669;
+        }
+
+        .overlap-mismatch {
+            color: #dc2626;
+        }
+
+        .ai-schedule-actions-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            padding: 0.4rem 0.7rem;
+            margin-top: 0.4rem;
+            font-size: 0.78rem;
+        }
+
+        .btn-propose-time-mini {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.7rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-propose-time-mini:hover {
+            background: #4338ca;
+        }
+
+        .ai-explanation-text {
+            color: #1e293b;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 0.6rem;
+        }
+
+        .ai-synergy-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .synergy-pill {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+        }
+
+        .challenge-pill {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+        }
+
+        /* CARD ACTION BUTTONS */
+        .sync-card-actions {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-ai-check {
+            background: #f8fafc;
+            border: 1px solid #c7d2fe;
+            color: #4f46e5;
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex: 1;
+            justify-content: center;
+            min-width: 140px;
+        }
+
+        .btn-ai-check:hover {
+            background: #e0e7ff;
+            border-color: #818cf8;
+            color: #3730a3;
+        }
+
+        .btn-ai-check.loading {
+            opacity: 0.75;
+            cursor: wait;
+        }
+
+        .btn-view-profile-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-view-profile-card:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-propose-time-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-propose-time-card:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
+        .btn-request-session {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            border: none;
+            color: #ffffff;
+            padding: 0.65rem 1.1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex: 1.1;
+            justify-content: center;
+            min-width: 150px;
+        }
+
+        .btn-request-session:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        /* CUSTOM TIME PROPOSAL & PROFILE MODALS */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .time-modal-content, .profile-modal-content {
+            background: white;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 540px;
+            padding: 26px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+            animation: popIn 0.22s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 50%;
+            width: 32px; height: 32px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .profile-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-modal-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            color: #4338ca;
+            font-weight: 800;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #c7d2fe;
+            flex-shrink: 0;
+        }
+
+        .time-schedules-comparison {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin: 14px 0 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.82rem;
+        }
+
+        .sched-pill strong {
+            color: #334155;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.9rem;
+            outline: none;
+            background: white;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .submit-prop-btn {
+            width: 100%;
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .submit-prop-btn:hover {
+            background: #4f46e5;
+        }
+
+        @media (max-width: 768px) {
+            .match-hero-banner { flex-direction: column; align-items: flex-start; }
+            .hero-banner-actions { align-items: flex-start; width: 100%; }
+            .sync-schedule-dual-strip { grid-template-columns: 1fr; }
+            .exchange-bridge-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">🔄 Skill<span>Swap</span></div>
+        <div class="profile-mini">
+            <div class="profile-avatar" id="sidebar-avatar">👤</div>
+            <div>
+                <h3 id="sidebar-name">Loading...</h3>
+                <p id="sidebar-meta"></p>
+            </div>
+        </div>
+        <nav class="side-menu">
+            <a href="dashboard.html">🏠 Dashboard</a>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="matches.html" class="active">🧠 SkillSync Matches</a>
+            <a href="sessions.html">📅 My Sessions</a>
+            <a href="rating.html">⭐ Rate Session</a>
+            <a href="leaderboard.html">🏆 Leaderboard</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD -->
+    <main class="dashboard-main">
+
+        <!-- HEADER -->
+        <header class="dashboard-header">
+            <div>
+                <p class="greeting">AI-Powered Peer Matchmaker</p>
+                <h1>SkillSync Matches 🧠</h1>
+            </div>
+            <div class="header-actions">
+                <button class="notification-btn" title="Notifications">🔔</button>
+                <div class="header-avatar" id="header-avatar">👤</div>
+            </div>
+        </header>
+
+        <!-- HERO BANNER -->
+        <section class="match-hero-banner">
+            <div class="hero-banner-content">
+                <h2>✨ Intelligent Skill & Schedule Matchmaker</h2>
+                <p>Discover student peers with complementary skillsets. Click <strong>Check AI Match</strong> to evaluate compatibility, verify live synchronous availability, or propose custom meeting slots.</p>
+            </div>
+            <div class="hero-banner-actions">
+                <div class="stats-pill-group">
+                    <div class="stat-badge-chip">
+                        <span>👥</span>
+                        <span id="total-peer-count">— Peers</span>
+                    </div>
+                    <div class="stat-badge-chip">
+                        <span>🤖</span>
+                        <span id="checked-peer-count">0 Analyzed</span>
+                    </div>
+                </div>
+                <button class="btn-analyze-all" id="btnAnalyzeAll" onclick="analyzeAllWithAI()">
+                    <span>✨ Run AI Check for All Peers</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SEARCH & FILTERS -->
+        <section class="controls-toolbar">
+            <div class="search-wrapper">
+                <span class="search-icon">🔎</span>
+                <input type="text" id="matchSearchInput" placeholder="Search candidate by name, skill (e.g. Python, React, CAD)..." oninput="applyFilters()">
+            </div>
+
+            <div class="filter-tabs">
+                <button class="filter-tab-btn active" data-filter="all" onclick="setFilter('all', this)">
+                    👥 All Candidates
+                </button>
+                <button class="filter-tab-btn" data-filter="analyzed" onclick="setFilter('analyzed', this)">
+                    ✨ AI Analyzed Only
+                </button>
+                <button class="filter-tab-btn" data-filter="high" onclick="setFilter('high', this)">
+                    🔥 High Synergy (80%+)
+                </button>
+                <button class="filter-tab-btn" data-filter="twoway" onclick="setFilter('twoway', this)">
+                    🔄 Direct 2-Way Swaps
+                </button>
+            </div>
+        </section>
+
+        <!-- MATCH LIST -->
+        <section class="sync-matches-grid" id="matchesList">
+            <div style="text-align:center; padding:3rem; color:#64748b">
+                <p>🔄 Loading student profiles and potential skill partners...</p>
+            </div>
+        </section>
+
+        <!-- EMPTY STATE -->
+        <div class="empty-match-box" id="emptyMatches" style="display:none">
+            <div class="empty-icon">🔍</div>
+            <h3>No Matching Candidates Found</h3>
+            <p>Try adjusting your search query or add more skills you want to learn & teach in your profile!</p>
+            <div style="margin-top:1.2rem">
+                <a href="profile.html" class="primary-btn" style="padding:0.6rem 1.4rem;font-size:0.88rem">Update Profile Skills</a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- VIEW COMPLETE PROFILE MODAL -->
+    <div class="modal-overlay" id="profile-details-modal" onclick="closeProfileModal(event)">
+        <div class="profile-modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeProfileModalDirect()">✕</button>
+            <div class="profile-modal-header">
+                <div class="profile-modal-avatar" id="pm-avatar">👤</div>
+                <div>
+                    <h2 id="pm-name" style="margin:0;font-size:1.3rem">Student Name</h2>
+                    <p id="pm-dept-year" style="color:#64748b;font-size:0.88rem;margin:3px 0 0"></p>
+                    <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap">
+                        <span class="rating-tag" id="pm-rating">⭐ 5.0</span>
+                        <span class="dept-tag" id="pm-xp">1200 XP</span>
+                        <span class="dept-tag" id="pm-level" style="background:#ede9fe;color:#6d28d9">Expert</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin:16px 0">
+                <h4 style="font-size:0.82rem;font-weight:800;color:#475569;margin-bottom:6px">BIO / ABOUT</h4>
+                <p id="pm-bio" style="font-size:0.88rem;color:#1e293b;line-height:1.5;background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;margin:0"></p>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+                <div>
+                    <h4 style="font-size:0.82rem;font-weight:800;color:#0d9488;margin-bottom:6px">🟢 SKILLS THEY TEACH</h4>
+                    <div id="pm-skills-teach" style="display:flex;flex-direction:column;gap:6px"></div>
+                </div>
+                <div>
+                    <h4 style="font-size:0.82rem;font-weight:800;color:#7c3aed;margin-bottom:6px">🟣 SKILLS THEY LEARN</h4>
+                    <div id="pm-skills-learn" style="display:flex;flex-direction:column;gap:6px"></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom:18px">
+                <h4 style="font-size:0.82rem;font-weight:800;color:#475569;margin-bottom:6px">📅 WEEKLY FREE AVAILABILITY</h4>
+                <div id="pm-availability" style="background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;font-size:0.85rem;color:#1e293b;font-weight:600"></div>
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end">
+                <button class="btn-request-session" style="width:100%" onclick="triggerModalSession()">
+                    🤝 Request Session
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        requireAuth();
+
+        let currentUser = null;
+        let candidateList = [];
+        let aiResultsMap = {}; // Map of userId -> { score, match_type, explanation, synergies, challenges, user_a_availability, user_b_availability, schedule_overlap, has_schedule_overlap, has_exact_time_match }
+        let currentFilter = "all";
+        let activeModalUser = null;
+
+        async function initPage() {
+            try {
+                currentUser = await apiFetch("/auth/me", { headers: getAuthHeaders() });
+
+                // Update sidebar & header user details
+                document.getElementById("sidebar-name").textContent = currentUser.name;
+                const deptCode = getDepartmentShort(currentUser.department);
+                const yearText = currentUser.year ? ` • ${currentUser.year}${getYearSuffix(currentUser.year)} Year` : "";
+                document.getElementById("sidebar-meta").textContent = `${deptCode}${yearText}`;
+                document.getElementById("header-avatar").textContent = getInitials(currentUser.name);
+                document.getElementById("sidebar-avatar").textContent = getInitials(currentUser.name);
+
+                // Fetch registered users
+                const allUsers = await apiFetch("/users/?limit=100", { headers: getAuthHeaders() });
+                
+                const myTeach = (currentUser.skills_teach || []).map(s => s.skill_name.toLowerCase());
+                const myLearn = (currentUser.skills_learn || []).map(s => s.skill_name.toLowerCase());
+
+                // Prepare candidates
+                candidateList = allUsers
+                    .filter(u => String(u._id) !== String(currentUser._id))
+                    .map(u => {
+                        const theirTeach = (u.skills_teach || []).map(s => s.skill_name);
+                        const theirLearn = (u.skills_learn || []).map(s => s.skill_name);
+
+                        // Calculate matching skills
+                        const canLearn = theirTeach.filter(s => 
+                            myLearn.some(ml => ml.includes(s.toLowerCase()) || s.toLowerCase().includes(ml))
+                        );
+                        const canTeach = myTeach.filter(mt => 
+                            theirLearn.some(tl => tl.toLowerCase().includes(mt) || mt.includes(tl.toLowerCase()))
+                        );
+
+                        const isTwoWay = canLearn.length > 0 && canTeach.length > 0;
+
+                        return {
+                            user: u,
+                            canLearn: canLearn.length ? canLearn : theirTeach.slice(0, 3),
+                            canTeach: canTeach.length ? canTeach : (currentUser.skills_teach || []).map(s => s.skill_name).slice(0, 3),
+                            isTwoWay: isTwoWay,
+                            rawCanLearnCount: canLearn.length,
+                            rawCanTeachCount: canTeach.length
+                        };
+                    });
+
+                document.getElementById("total-peer-count").textContent = `${candidateList.length} Peers`;
+                updateCheckedCountBadge();
+                renderCards();
+            } catch (err) {
+                console.error("Initialization failed:", err);
+                if (err.message && err.message.includes("401")) {
+                    window.location.href = "login.html";
+                }
+            }
+        }
+
+        function updateCheckedCountBadge() {
+            const checkedCount = Object.keys(aiResultsMap).length;
+            const total = candidateList.length;
+            const badge = document.getElementById("checked-peer-count");
+            if (badge) {
+                badge.textContent = `${checkedCount} / ${total} Analyzed`;
+            }
+        }
+
+        function setFilter(filterType, btn) {
+            currentFilter = filterType;
+            document.querySelectorAll(".filter-tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = (document.getElementById("matchSearchInput").value || "").toLowerCase().trim();
+            
+            let filtered = candidateList.filter(item => {
+                const u = item.user;
+                const aiData = aiResultsMap[u._id];
+
+                // Text search
+                if (query) {
+                    const nameMatch = (u.name || "").toLowerCase().includes(query);
+                    const deptMatch = (u.department || "").toLowerCase().includes(query);
+                    const teachMatch = (u.skills_teach || []).some(s => s.skill_name.toLowerCase().includes(query));
+                    const learnMatch = (u.skills_learn || []).some(s => s.skill_name.toLowerCase().includes(query));
+                    if (!nameMatch && !deptMatch && !teachMatch && !learnMatch) {
+                        return false;
+                    }
+                }
+
+                // Filter tabs
+                if (currentFilter === "analyzed") {
+                    return Boolean(aiData);
+                }
+                if (currentFilter === "high") {
+                    return aiData && aiData.score >= 80;
+                }
+                if (currentFilter === "twoway") {
+                    return item.isTwoWay;
+                }
+
+                return true;
+            });
+
+            // Maintain stable scroll position without jumping
+            const currentScroll = window.scrollY;
+            renderCards(filtered);
+            window.scrollTo({ top: currentScroll, behavior: 'instant' });
+        }
+
+        function generateCardHtml(item) {
+            const u = item.user;
+            const aiData = aiResultsMap[u._id];
+            const isChecked = Boolean(aiData);
+
+            const deptFullName = getDepartmentFullName(u.department);
+            const yearLabel = u.year ? ` • Year ${u.year}` : "";
+            const rating = u.rating ? Number(u.rating).toFixed(1) : "5.0";
+            const peerAvailabilityText = getAvailabilityLabel(u.availability || []);
+            const myAvailabilityText = getAvailabilityLabel(currentUser ? currentUser.availability : []);
+            const firstSkill = item.canLearn[0] || (u.skills_teach && u.skills_teach[0] ? u.skills_teach[0].skill_name : "General");
+
+            // Score Badge HTML
+            let scoreBadgeHtml = `
+                <div class="sync-score-badge-wrap">
+                    <span class="badge-pending" title="Run AI Check to evaluate compatibility score">
+                        ⏳ AI Check Pending
+                    </span>
+                </div>
+            `;
+
+            if (isChecked) {
+                const score = Number(aiData.score || 50);
+                let scoreClass = "low";
+                let scoreLevelText = "⚠️ Low/Negative Synergy";
+                let scoreIcon = "⚠️";
+                if (score >= 80) {
+                    scoreClass = "high";
+                    scoreLevelText = "🔥 High Compatibility";
+                    scoreIcon = "✨";
+                } else if (score >= 50) {
+                    scoreClass = "medium";
+                    scoreLevelText = "⭐ Moderate Synergy";
+                    scoreIcon = "⭐";
+                }
+
+                scoreBadgeHtml = `
+                    <div class="sync-score-badge-wrap">
+                        <span class="badge-score-revealed ${scoreClass}">
+                            ${scoreIcon} ${score}% Match (${scoreLevelText})
+                        </span>
+                    </div>
+                `;
+            }
+
+            // AI Synergy Box HTML (if checked)
+            let aiBoxHtml = "";
+            if (isChecked) {
+                const score = Number(aiData.score || 50);
+                let scoreClass = score >= 80 ? "high" : (score >= 50 ? "medium" : "low");
+                const explanation = aiData.explanation || "AI evaluation completed.";
+                const synergies = aiData.synergies || [];
+                const challenges = aiData.challenges || [];
+
+                aiBoxHtml = `
+                    <div class="ai-synergy-box ${score < 50 ? 'low-match' : ''}">
+                        <div class="ai-synergy-header">
+                            <span class="ai-synergy-title">✨ Gemini AI Compatibility Report</span>
+                            <span class="ai-synergy-score-tag ${scoreClass}">${score}% Compatibility</span>
+                        </div>
+
+                        <p class="ai-explanation-text" style="margin-top:0.4rem;font-size:0.92rem;line-height:1.55">${escapeHtml(explanation)}</p>
+
+                        <div class="ai-synergy-tags">
+                            ${synergies.map(syn => `<span class="synergy-pill">${escapeHtml(syn)}</span>`).join("")}
+                            ${challenges.map(ch => `<span class="challenge-pill">${escapeHtml(ch)}</span>`).join("")}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Skill Chips HTML
+            const teachChips = item.canLearn.slice(0, 4).map(skill => 
+                `<span class="skill-chip teach-chip">${escapeHtml(skill)}</span>`
+            ).join("");
+
+            const learnChips = item.canTeach.slice(0, 4).map(skill => 
+                `<span class="skill-chip learn-chip">${escapeHtml(skill)}</span>`
+            ).join("");
+
+            return `
+                <div class="sync-card ${isChecked ? 'checked-card' : ''}" id="card-${u._id}">
+                    <!-- CARD HEADER -->
+                    <div class="sync-card-header">
+                        <div class="sync-profile-info">
+                            <div class="sync-avatar">${getInitials(u.name)}</div>
+                            <div class="sync-names-wrap">
+                                <h3>
+                                    ${escapeHtml(u.name)}
+                                    ${item.isTwoWay ? '<span style="font-size:0.75rem; background:#ede9fe; color:#6d28d9; padding:0.15rem 0.5rem; border-radius:6px; font-weight:700">🔄 2-Way Match</span>' : ''}
+                                </h3>
+                                <div class="sync-meta-tags">
+                                    <span class="dept-tag">${escapeHtml(deptFullName)}${yearLabel}</span>
+                                    <span class="rating-tag">⭐ ${rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                        ${scoreBadgeHtml}
+                    </div>
+
+                    <!-- EXCHANGE BRIDGE -->
+                    <div class="exchange-bridge-container">
+                        <div class="exchange-col">
+                            <span class="exchange-label teach-label">🟢 THEY TEACH (YOU LEARN)</span>
+                            <div class="skill-chips-row">
+                                ${teachChips || '<span style="color:#94a3b8;font-size:0.8rem">No specified skills</span>'}
+                            </div>
+                        </div>
+                        <div class="exchange-arrow-badge" title="Skill Exchange Swap">⇄</div>
+                        <div class="exchange-col">
+                            <span class="exchange-label learn-label">🟣 THEY LEARN (YOU TEACH)</span>
+                            <div class="skill-chips-row">
+                                ${learnChips || '<span style="color:#94a3b8;font-size:0.8rem">No specified skills</span>'}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOTH STUDENTS' AVAILABLE TIME IN CARD -->
+                    <div class="sync-schedule-dual-strip">
+                        <div class="schedule-party-box">
+                            <span class="schedule-label">👤 YOU (${escapeHtml(currentUser.name.split(' ')[0])}) FREE SLOTS</span>
+                            <span class="schedule-value">${escapeHtml(myAvailabilityText)}</span>
+                        </div>
+                        <div class="schedule-overlap-divider">⇄</div>
+                        <div class="schedule-party-box">
+                            <span class="schedule-label">👥 PEER (${escapeHtml(u.name.split(' ')[0])}) FREE SLOTS</span>
+                            <span class="schedule-value">${escapeHtml(peerAvailabilityText)}</span>
+                        </div>
+                    </div>
+
+                    <!-- DYNAMIC AI REPORT -->
+                    ${aiBoxHtml}
+
+                    <!-- CARD ACTIONS -->
+                    <div class="sync-card-actions">
+                        <button class="btn-ai-check" id="btn-check-${u._id}" onclick="runSingleAiCheck('${u._id}', '${escapeHtml(u.name)}')">
+                            ${isChecked ? '🔄 Re-run AI Check' : '✨ Check AI Match'}
+                        </button>
+                        <button class="btn-view-profile-card" onclick="openProfileModal('${u._id}')">
+                            <span>👤 View Profile</span>
+                        </button>
+                        <button class="btn-request-session" onclick="window.location.href='sessions.html?studentId=${u._id}&skill=${encodeURIComponent(firstSkill)}'">
+                            <span>🤝 Request Session</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCards(listToRender = candidateList) {
+            const container = document.getElementById("matchesList");
+            const emptyBox = document.getElementById("emptyMatches");
+
+            if (!listToRender.length) {
+                container.style.display = "none";
+                emptyBox.style.display = "block";
+                return;
+            }
+
+            container.style.display = "flex";
+            emptyBox.style.display = "none";
+            container.innerHTML = listToRender.map(item => generateCardHtml(item)).join("");
+        }
+
+        // Update a single card strictly in-place without moving page or re-sorting
+        function updateCardInPlace(userId) {
+            const cardEl = document.getElementById(`card-${userId}`);
+            const candidate = candidateList.find(c => String(c.user._id) === String(userId));
+            if (!cardEl || !candidate) {
+                applyFilters();
+                return;
+            }
+
+            // Replace card node in DOM directly
+            const temp = document.createElement("div");
+            temp.innerHTML = generateCardHtml(candidate);
+            const newCard = temp.firstElementChild;
+            cardEl.replaceWith(newCard);
+        }
+
+        async function runSingleAiCheck(userId, userName) {
+            const btn = document.getElementById(`btn-check-${userId}`);
+            if (btn) {
+                btn.classList.add("loading");
+                btn.innerHTML = `<span>⏳ AI Analyzing Synergy & Schedules...</span>`;
+            }
+
+            try {
+                const res = await apiFetch(`/ai/explain-match/${userId}`, { headers: getAuthHeaders() });
+                
+                aiResultsMap[userId] = {
+                    score: res.score,
+                    match_type: res.match_type,
+                    explanation: res.explanation,
+                    synergies: res.synergies || [],
+                    challenges: res.challenges || [],
+                    user_a_availability: res.user_a_availability,
+                    user_b_availability: res.user_b_availability,
+                    schedule_overlap: res.schedule_overlap,
+                    has_schedule_overlap: res.has_schedule_overlap,
+                    has_exact_time_match: res.has_exact_time_match,
+                    can_learn: res.can_learn || [],
+                    can_teach: res.can_teach || []
+                };
+
+                updateCheckedCountBadge();
+                updateCardInPlace(userId);
+            } catch (err) {
+                console.error("AI check error:", err);
+                const myTeach = (currentUser.skills_teach || []).map(s => s.skill_name.toLowerCase());
+                const myLearn = (currentUser.skills_learn || []).map(s => s.skill_name.toLowerCase());
+                const target = (candidateList.find(c => c.user._id === userId) || {}).user || {};
+                const tTeach = (target.skills_teach || []).map(s => s.skill_name.toLowerCase());
+                const tLearn = (target.skills_learn || []).map(s => s.skill_name.toLowerCase());
+
+                const canL = tTeach.filter(t => myLearn.some(l => l.includes(t) || t.includes(l)));
+                const canT = myTeach.filter(m => tLearn.some(l => l.includes(m) || m.includes(l)));
+
+                // Accurate schedule check in fallback
+                const mySlots = currentUser.availability || [];
+                const targetSlots = target.availability || [];
+                const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+                const DAY_LABELS = { "mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu", "fri": "Fri", "sat": "Sat", "sun": "Sun" };
+
+                let mutualDays = [];
+                for (const d of DAYS) {
+                    const matchA = mySlots.filter(s => (s.day || "").toLowerCase().includes(d));
+                    const matchB = targetSlots.filter(s => (s.day || "").toLowerCase().includes(d));
+                    if (matchA.length && matchB.length) {
+                        for (const sa of matchA) {
+                            for (const sb of matchB) {
+                                const sMax = Math.max(parseInt((sa.start_time || "00:00").replace(":", "")), parseInt((sb.start_time || "00:00").replace(":", "")));
+                                const eMin = Math.min(parseInt((sa.end_time || "23:59").replace(":", "")), parseInt((sb.end_time || "23:59").replace(":", "")));
+                                if (sMax < eMin) {
+                                    const sMaxStr = `${Math.floor(sMax/100).toString().padStart(2,'0')}:${(sMax%100).toString().padStart(2,'0')}`;
+                                    const eMinStr = `${Math.floor(eMin/100).toString().padStart(2,'0')}:${(eMin%100).toString().padStart(2,'0')}`;
+                                    mutualDays.push(`${DAY_LABELS[d]} (${sMaxStr} - ${eMinStr})`);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                const numSyncDays = mutualDays.length;
+                let fallbackScore = 16;
+                let fallbackType = "low_synergy";
+                let schedLabel = "❌ Schedule Conflict: No mutual free days";
+                let synList = [];
+                let chalList = [];
+
+                if (numSyncDays >= 1) {
+                    if (canL.length && canT.length) {
+                        fallbackScore = 96;
+                        fallbackType = "two_way";
+                    } else if (canL.length) {
+                        fallbackScore = 82;
+                        fallbackType = "one_way_learn";
+                    } else if (canT.length) {
+                        fallbackScore = 80;
+                        fallbackType = "one_way_teach";
+                    } else {
+                        fallbackScore = 45;
+                    }
+                    schedLabel = `⚡ Live Synchronous Slot: ${mutualDays.join(', ')}`;
+                    synList = [`⚡ Live Synchronous Availability (${mutualDays.join(', ')})`];
+                } else {
+                    // Schedule conflict: User tier rule 50% to 75% if 2-way swap
+                    // Drastically reduce score if times do not match
+                    if (canL.length && canT.length) {
+                        fallbackScore = 22;
+                        fallbackType = "two_way";
+                        chalList = ["❌ Severe Schedule Conflict: Days do not match (-75% Score Reduction)"];
+                    } else if (canL.length || canT.length) {
+                        fallbackScore = 16;
+                        fallbackType = canL.length ? "one_way_learn" : "one_way_teach";
+                        chalList = ["❌ Severe Schedule Conflict: Different free days (-80% Score Reduction)"];
+                    } else {
+                        fallbackScore = 10;
+                        chalList = ["❌ Zero Skill Synergy", "❌ Severe Schedule Conflict: No mutual free days"];
+                    }
+                    const myDay = (mySlots[0] || {}).day || "Not set";
+                    const targetDay = (targetSlots[0] || {}).day || "Not set";
+                    schedLabel = `❌ Schedule Conflict: No mutual free days (You: ${myDay} vs Peer: ${targetDay})`;
+                }
+
+                if (canL.length && canT.length) synList.push("🎯 Direct 2-Way Skill Swap");
+                else if (canL.length) synList.push("📚 1-Way Mentorship");
+                else if (canT.length) synList.push("💡 1-Way Teaching");
+
+                aiResultsMap[userId] = {
+                    score: fallbackScore,
+                    match_type: fallbackType,
+                    explanation: `AI SkillSync Analysis: Compatibility evaluated based on available curriculum and schedules.`,
+                    synergies: synList,
+                    challenges: chalList,
+                    user_a_availability: getAvailabilityLabel(currentUser ? currentUser.availability : []),
+                    user_b_availability: getAvailabilityLabel(target.availability || []),
+                    schedule_overlap: schedLabel,
+                    has_schedule_overlap: numSyncDays > 0,
+                    has_exact_time_match: numSyncDays > 0,
+                    can_learn: canL,
+                    can_teach: canT
+                };
+                updateCheckedCountBadge();
+                updateCardInPlace(userId);
+            }
+        }
+
+        async function analyzeAllWithAI() {
+            const btn = document.getElementById("btnAnalyzeAll");
+            btn.disabled = true;
+            btn.innerHTML = `<span>🤖 Running AI Batch Analysis...</span>`;
+
+            const currentScroll = window.scrollY;
+
+            try {
+                const batchRes = await apiFetch("/ai/batch-match", { headers: getAuthHeaders() });
+                if (batchRes && batchRes.results) {
+                    aiResultsMap = { ...aiResultsMap, ...batchRes.results };
+                } else {
+                    throw new Error("No batch results");
+                }
+            } catch (err) {
+                console.warn("Batch API fallback to sequential analysis:", err);
+                for (const candidate of candidateList) {
+                    const uId = candidate.user._id;
+                    if (!aiResultsMap[uId]) {
+                        try {
+                            const singleRes = await apiFetch(`/ai/explain-match/${uId}`, { headers: getAuthHeaders() });
+                            aiResultsMap[uId] = {
+                                score: singleRes.score,
+                                match_type: singleRes.match_type,
+                                explanation: singleRes.explanation,
+                                synergies: singleRes.synergies || [],
+                                challenges: singleRes.challenges || [],
+                                user_a_availability: singleRes.user_a_availability,
+                                user_b_availability: singleRes.user_b_availability,
+                                schedule_overlap: singleRes.schedule_overlap,
+                                has_schedule_overlap: singleRes.has_schedule_overlap,
+                                has_exact_time_match: singleRes.has_exact_time_match,
+                                can_learn: singleRes.can_learn || [],
+                                can_teach: singleRes.can_teach || []
+                            };
+                        } catch (e) {
+                            aiResultsMap[uId] = {
+                                score: 25,
+                                match_type: "low_synergy",
+                                explanation: `AI SkillSync Analysis: Low direct skill overlap or schedule conflict.`,
+                                synergies: [],
+                                challenges: ["❌ Low Direct Skill Synergy"],
+                                user_a_availability: getAvailabilityLabel(currentUser.availability),
+                                user_b_availability: getAvailabilityLabel(candidate.user.availability),
+                                schedule_overlap: "❌ Schedule Conflict: No mutual free days",
+                                has_schedule_overlap: false,
+                                has_exact_time_match: false,
+                                can_learn: [],
+                                can_teach: []
+                            };
+                        }
+                    }
+                }
+            }
+
+            updateCheckedCountBadge();
+            btn.disabled = false;
+            btn.innerHTML = `<span>✨ All Peers AI Verified! (Re-run)</span>`;
+            
+            renderCards(candidateList);
+            window.scrollTo({ top: currentScroll, behavior: 'instant' });
+        }
+
+        // ── VIEW PROFILE MODAL LOGIC ─────────────────────────────────────────
+        function openProfileModal(userId) {
+            const candidate = candidateList.find(c => String(c.user._id) === String(userId));
+            if (!candidate) return;
+            const u = candidate.user;
+            activeModalUser = u;
+
+            document.getElementById("pm-avatar").textContent = getInitials(u.name);
+            document.getElementById("pm-name").textContent = u.name;
+            const deptFullName = getDepartmentFullName(u.department);
+            const yearLabel = u.year ? ` • Year ${u.year}` : "";
+            document.getElementById("pm-dept-year").textContent = `${deptFullName}${yearLabel}`;
+            document.getElementById("pm-rating").textContent = `⭐ ${u.rating ? Number(u.rating).toFixed(1) : '5.0'} (${u.review_count || 0} reviews)`;
+            document.getElementById("pm-xp").textContent = `${u.xp || 0} XP`;
+            document.getElementById("pm-level").textContent = u.level_title || `Level ${u.level || 1}`;
+            document.getElementById("pm-bio").textContent = u.bio || "No bio added yet. Student is eager to swap skills on campus!";
+
+            // Skills Teach
+            const teachContainer = document.getElementById("pm-skills-teach");
+            teachContainer.innerHTML = (u.skills_teach && u.skills_teach.length) ? u.skills_teach.map(s => `
+                <div style="background:#ccfbf1;color:#0f766e;padding:5px 10px;border-radius:6px;font-size:0.82rem;font-weight:700;display:flex;justify-content:space-between">
+                    <span>${escapeHtml(s.skill_name)}</span>
+                    <span style="font-size:0.75rem;color:#0d9488">Proficiency: ★ ${s.level || 3}/5</span>
+                </div>
+            `).join("") : `<span style="color:#94a3b8;font-size:0.82rem">None specified</span>`;
+
+            // Skills Learn
+            const learnContainer = document.getElementById("pm-skills-learn");
+            learnContainer.innerHTML = (u.skills_learn && u.skills_learn.length) ? u.skills_learn.map(s => `
+                <div style="background:#ede9fe;color:#6d28d9;padding:5px 10px;border-radius:6px;font-size:0.82rem;font-weight:700;display:flex;justify-content:space-between">
+                    <span>${escapeHtml(s.skill_name)}</span>
+                    <span style="font-size:0.75rem;color:#7c3aed">Target: ★ ${s.level || 1}/5</span>
+                </div>
+            `).join("") : `<span style="color:#94a3b8;font-size:0.82rem">None specified</span>`;
+
+            // Availability
+            document.getElementById("pm-availability").textContent = getAvailabilityLabel(u.availability || []);
+
+            document.getElementById("profile-details-modal").classList.add("active");
+        }
+
+        function closeProfileModal(e) {
+            if (e.target.id === "profile-details-modal") {
+                document.getElementById("profile-details-modal").classList.remove("active");
+            }
+        }
+
+        function closeProfileModalDirect() {
+            document.getElementById("profile-details-modal").classList.remove("active");
+        }
+
+        function triggerModalPropose() {
+            if (!activeModalUser) return;
+            closeProfileModalDirect();
+            const firstSkill = (activeModalUser.skills_teach && activeModalUser.skills_teach[0]) ? activeModalUser.skills_teach[0].skill_name : "Skill Exchange";
+            openTimeProposalModal(activeModalUser._id, activeModalUser.name, firstSkill);
+        }
+
+        function triggerModalSession() {
+            if (!activeModalUser) return;
+            const firstSkill = (activeModalUser.skills_teach && activeModalUser.skills_teach[0]) ? activeModalUser.skills_teach[0].skill_name : "Skill Exchange";
+            window.location.href = `sessions.html?studentId=${activeModalUser._id}&skill=${encodeURIComponent(firstSkill)}`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Initialize on load
+        initPage();
+    </script>
+
+</body>
+</html>

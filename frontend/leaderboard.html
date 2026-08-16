@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard | SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Interactive Leaderboard Enhancements */
+        .metrics-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .metric-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.08);
+        }
+        .metric-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: #eef2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .metric-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+        .metric-lbl {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Controls: Filter & Search */
+        .leader-controls {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .filter-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover {
+            border-color: #6366f1;
+            color: #6366f1;
+            background: #eef2ff;
+        }
+        .filter-btn.active {
+            background: #6366f1;
+            color: white;
+            border-color: #6366f1;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+        .search-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 6px 14px;
+            min-width: 220px;
+        }
+        .search-wrap input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            width: 100%;
+            color: #1e293b;
+        }
+
+        /* Interactive Podium */
+        .top-user {
+            cursor: pointer;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .top-user:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 24px rgba(99, 102, 241, 0.14);
+            border-color: #c7d2fe;
+        }
+        .top-user.first {
+            border: 2px solid #fbbf24;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+        }
+        .badge-pill {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        /* Clickable Rows */
+        .leader-row.interactive-row {
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
+        }
+        .leader-row.interactive-row:hover {
+            background: #f8fafc;
+            transform: translateX(3px);
+        }
+        .leader-row.current-user:hover {
+            background: #e0e7ff;
+        }
+        .dept-tag {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #334155;
+            margin-left: 6px;
+        }
+        .rating-stars {
+            color: #f59e0b;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Interactive Rank Simulator */
+        .rank-simulator {
+            margin-top: 10px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 11px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sim-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* Contributor Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .contributor-modal {
+            background: white;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 520px;
+            padding: 26px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+            animation: popIn 0.25s ease-out;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+        }
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        .modal-header-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .modal-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: #1e3a5f;
+            color: #7dd3fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+        }
+        .modal-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .modal-stats-grid strong {
+            display: block;
+            font-size: 16px;
+            color: #1e293b;
+        }
+        .modal-stats-grid span {
+            font-size: 10px;
+            color: #64748b;
+            font-weight: 600;
+        }
+        .skills-tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+            margin-bottom: 14px;
+        }
+        .skill-chip {
+            background: #eef2ff;
+            color: #4f46e5;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .skill-chip.learn {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .action-swap-btn {
+            width: 100%;
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+        .action-swap-btn:hover {
+            background: #4f46e5;
+        }
+
+        /* Confetti particle canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .metrics-strip { grid-template-columns: 1fr; }
+            .leader-controls { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONFETTI CANVAS -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">🔄 Skill<span>Swap</span></div>
+        <div class="profile-mini">
+            <div class="profile-avatar" id="sidebar-avatar">👤</div>
+            <div>
+                <h3 id="sidebar-name">Loading...</h3>
+                <p id="sidebar-meta"></p>
+            </div>
+        </div>
+        <nav class="side-menu">
+            <a href="dashboard.html">🏠 Dashboard</a>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="matches.html">🧠 SkillSync Matches</a>
+            <a href="sessions.html">📅 My Sessions</a>
+            <a href="rating.html">⭐ Rate Session</a>
+            <a href="leaderboard.html" class="active">🏆 Leaderboard</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="greeting">SkillSwap Community</p>
+                <h1>Leaderboard 🏆</h1>
+            </div>
+            <div class="header-actions">
+                <button class="notification-btn" title="Cheer top contributor!" onclick="triggerCheerEffect()">🎉 Cheer</button>
+                <div class="header-avatar" id="header-avatar">👤</div>
+            </div>
+        </header>
+
+        <!-- METRICS STRIP -->
+        <section class="metrics-strip">
+            <div class="metric-card">
+                <div class="metric-icon">⚡</div>
+                <div>
+                    <div class="metric-val" id="metric-total-xp">0 XP</div>
+                    <div class="metric-lbl">Total Campus XP Earned</div>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon">👥</div>
+                <div>
+                    <div class="metric-val" id="metric-active-mentors">0</div>
+                    <div class="metric-lbl">Active Student Mentors</div>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon">🌟</div>
+                <div>
+                    <div class="metric-val" id="metric-avg-rating">5.0 ⭐</div>
+                    <div class="metric-lbl">Avg Community Rating</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOP 3 PODIUM -->
+        <section class="top-three" id="top-three">
+            <p style="color:#888;grid-column:1/-1;text-align:center">Loading top contributors...</p>
+        </section>
+
+        <!-- YOUR RANK -->
+        <section class="your-rank" id="your-rank" style="display:none">
+            <div class="your-rank-icon" id="rank-avatar">👤</div>
+            <div class="your-rank-info">
+                <span>YOUR CURRENT STANDING</span>
+                <h3 id="rank-label">#— Loading...</h3>
+                <div class="rank-simulator" id="rank-simulator-box">
+                    <span id="rank-sim-text">🎯 Reach next rank with 1 swap!</span>
+                    <a href="matches.html" class="sim-btn">Find Swap ⚡</a>
+                </div>
+            </div>
+            <div class="your-points">
+                <strong id="rank-xp">—</strong>
+                <span>XP</span>
+            </div>
+            <div class="progress-area">
+                <div class="progress-text">
+                    <span id="rank-gap">— XP to move up</span>
+                    <span id="rank-pct">—%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="rank-bar" style="width:0%"></div></div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE CONTROLS & TABLE -->
+        <section class="dashboard-card full-leaderboard">
+            <div class="card-heading" style="margin-bottom:15px">
+                <div>
+                    <span class="card-label">COMMUNITY RANKINGS</span>
+                    <h2>Campus Contributors</h2>
+                </div>
+            </div>
+
+            <!-- CONTROLS -->
+            <div class="leader-controls">
+                <div class="filter-pills" id="dept-filter-group">
+                    <button class="filter-btn active" data-dept="ALL" onclick="filterByDept('ALL')">All Departments</button>
+                    <button class="filter-btn" data-dept="CSE" onclick="filterByDept('CSE')">CSE</button>
+                    <button class="filter-btn" data-dept="MECH" onclick="filterByDept('MECH')">MECH</button>
+                    <button class="filter-btn" data-dept="AIDS" onclick="filterByDept('AIDS')">AIDS</button>
+                    <button class="filter-btn" data-dept="ECE" onclick="filterByDept('ECE')">ECE</button>
+                    <button class="filter-btn" data-dept="IT" onclick="filterByDept('IT')">IT</button>
+                    <button class="filter-btn" data-dept="EEE" onclick="filterByDept('EEE')">EEE</button>
+                </div>
+                <div class="search-wrap">
+                    <span>🔍</span>
+                    <input type="text" id="leader-search" placeholder="Search student or skill..." oninput="handleSearch(this.value)">
+                </div>
+            </div>
+
+            <div class="leader-table">
+                <div class="leader-row leader-header">
+                    <span>RANK</span>
+                    <span>STUDENT</span>
+                    <span>TIER</span>
+                    <span>SKILLS TAUGHT</span>
+                    <span>XP</span>
+                </div>
+                <div id="leader-rows">
+                    <p style="color:#888;padding:1rem;text-align:center">Loading...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CONTRIBUTOR PROFILE POPUP MODAL -->
+    <div class="modal-overlay" id="contributor-modal" onclick="closeModal(event)">
+        <div class="contributor-modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModalDirect()">✕</button>
+            <div class="modal-header-profile">
+                <div class="modal-avatar" id="modal-avatar">👤</div>
+                <div>
+                    <h2 id="modal-name" style="font-size:18px;margin-bottom:4px">Student Name</h2>
+                    <p id="modal-dept-year" style="color:#64748b;font-size:12px">CSE • 3rd Year</p>
+                    <span class="badge-pill" id="modal-level-badge" style="background:#eef2ff;color:#4f46e5">🏆 Top Contributor</span>
+                </div>
+            </div>
+
+            <div class="modal-stats-grid">
+                <div>
+                    <strong id="modal-xp">0</strong>
+                    <span>Total XP</span>
+                </div>
+                <div>
+                    <strong id="modal-rating">5.0 ⭐</strong>
+                    <span>Rating (<span id="modal-reviews">0</span>)</span>
+                </div>
+                <div>
+                    <strong id="modal-rank">#1</strong>
+                    <span>Campus Rank</span>
+                </div>
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">🛠️ Skills Offered to Teach:</div>
+            <div class="skills-tag-list" id="modal-skills-teach"></div>
+
+            <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">🎯 Skills Wants to Learn:</div>
+            <div class="skills-tag-list" id="modal-skills-learn"></div>
+
+            <a href="matches.html" class="action-swap-btn" id="modal-swap-btn">
+                <span>⚡</span> Request Skill Swap Session
+            </a>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        requireAuth();
+
+        const MEDALS = ["🥇", "🥈", "🥉"];
+        let allUsers = [];
+        let filteredUsers = [];
+        let currentDept = "ALL";
+        let searchQuery = "";
+        let currentLoggedInUser = null;
+
+        async function loadLeaderboard() {
+            currentLoggedInUser = await apiFetch("/auth/me", { headers: getAuthHeaders() });
+
+            // Sidebar setup
+            document.getElementById("sidebar-name").textContent = currentLoggedInUser.name;
+            document.getElementById("sidebar-meta").textContent =
+                (currentLoggedInUser.department || "") + (currentLoggedInUser.year ? " • " + currentLoggedInUser.year + getYearSuffix(currentLoggedInUser.year) + " Year" : "");
+            document.getElementById("header-avatar").textContent = getInitials(currentLoggedInUser.name);
+            document.getElementById("sidebar-avatar").textContent = getInitials(currentLoggedInUser.name);
+
+            // Fetch leaderboard
+            allUsers = await apiFetch("/leaderboard/?limit=50", { headers: getAuthHeaders() });
+            filteredUsers = [...allUsers];
+
+            // Render Metrics
+            const totalXP = allUsers.reduce((sum, u) => sum + (u.xp || 0), 0);
+            document.getElementById("metric-total-xp").textContent = totalXP.toLocaleString() + " XP";
+            document.getElementById("metric-active-mentors").textContent = allUsers.length;
+            
+            const ratings = allUsers.filter(u => u.rating > 0).map(u => u.rating);
+            const avgRating = ratings.length ? (ratings.reduce((a,b)=>a+b,0) / ratings.length).toFixed(1) : "5.0";
+            document.getElementById("metric-avg-rating").textContent = avgRating + " ⭐";
+
+            // Render Views
+            renderPodium();
+            renderYourRank();
+            renderTable();
+        }
+
+        // ── PODIUM ─────────────────────────────────────────────────────────────
+        function renderPodium() {
+            const top3El = document.getElementById("top-three");
+            const top3 = allUsers.slice(0, 3);
+            if (top3.length === 0) {
+                top3El.innerHTML = `<p style="color:#888;grid-column:1/-1;text-align:center">No contributors found.</p>`;
+                return;
+            }
+
+            // Render podium: 2nd, 1st, 3rd
+            const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
+            const podiumClasses = top3[1] ? ["second", "first", "third"] : ["first"];
+
+            top3El.innerHTML = podiumOrder.map((u, i) => {
+                const realRank = allUsers.indexOf(u) + 1;
+                const cls = podiumClasses[i];
+                const crown = cls === "first" ? '<div class="crown" onclick="triggerCheerEffect(event)">👑</div>' : '';
+                return `
+                <div class="top-user ${cls}" onclick="openStudentModal('${u._id}')">
+                    ${crown}
+                    <div class="rank-number">${realRank}</div>
+                    <div class="leader-avatar" style="font-size:1.4rem;background:#1e3a5f;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7dd3fc">${getInitials(u.name)}</div>
+                    <h3>${u.name}</h3>
+                    <p>${getDepartmentFullName(u.department)}${u.year ? " • " + u.year + getYearSuffix(u.year) + " Year" : ""}</p>
+                    <strong>${(u.xp || 0).toLocaleString()} XP</strong>
+                    <span class="badge-pill">${u.level_title || "Skill Mentor"}</span>
+                </div>`;
+            }).join("");
+        }
+
+        // ── YOUR RANK & SIMULATOR ──────────────────────────────────────────────
+        function renderYourRank() {
+            const myRank = allUsers.findIndex(u => u._id === currentLoggedInUser._id) + 1;
+            if (myRank > 0) {
+                const rankEl = document.getElementById("your-rank");
+                rankEl.style.display = "grid";
+                document.getElementById("rank-avatar").textContent = getInitials(currentLoggedInUser.name);
+                document.getElementById("rank-label").textContent = `#${myRank} — ${currentLoggedInUser.name}`;
+                document.getElementById("rank-xp").textContent = (currentLoggedInUser.xp || 0).toLocaleString();
+
+                const above = myRank > 1 ? allUsers[myRank - 2] : null;
+                if (above) {
+                    const gap = (above.xp || 0) - (currentLoggedInUser.xp || 0);
+                    const pct = Math.max(5, Math.min(99, Math.round(((currentLoggedInUser.xp || 0) / (above.xp || 1)) * 100)));
+                    document.getElementById("rank-gap").textContent = `${gap} XP to #${myRank - 1} (${above.name})`;
+                    document.getElementById("rank-pct").textContent = pct + "%";
+                    document.getElementById("rank-bar").style.width = pct + "%";
+                    
+                    const swapsNeeded = Math.ceil(gap / 50);
+                    document.getElementById("rank-sim-text").textContent = `🎯 ${gap} XP to jump rank (~${swapsNeeded} swap session${swapsNeeded > 1 ? 's' : ''}!)`;
+                } else {
+                    document.getElementById("rank-gap").textContent = "You're #1 on Campus! 🎉";
+                    document.getElementById("rank-pct").textContent = "100%";
+                    document.getElementById("rank-bar").style.width = "100%";
+                    document.getElementById("rank-sim-text").textContent = "👑 You are currently the #1 Top Contributor!";
+                }
+            }
+        }
+
+        // ── TABLE & FILTERING ──────────────────────────────────────────────────
+        function renderTable() {
+            const rowsEl = document.getElementById("leader-rows");
+            
+            let list = allUsers.filter(u => {
+                const matchesDept = currentDept === "ALL" || (u.department && u.department.toUpperCase() === currentDept.toUpperCase());
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = !q || 
+                    u.name.toLowerCase().includes(q) || 
+                    (u.department && u.department.toLowerCase().includes(q)) ||
+                    (u.skills_teach && u.skills_teach.some(s => s.skill_name.toLowerCase().includes(q)));
+                return matchesDept && matchesSearch;
+            });
+
+            if (list.length === 0) {
+                rowsEl.innerHTML = `<p style="color:#888;padding:2rem;text-align:center">No students matched "${searchQuery}" in ${currentDept} department.</p>`;
+                return;
+            }
+
+            rowsEl.innerHTML = list.map((u) => {
+                const rank = allUsers.indexOf(u) + 1;
+                const medal = rank <= 3 ? MEDALS[rank - 1] : `#${rank}`;
+                const isMe = u._id === currentLoggedInUser._id;
+                const skills = (u.skills_teach || []).map(s => s.skill_name).slice(0, 3).join(", ") || "General";
+                return `
+                <div class="leader-row interactive-row${isMe ? " current-user" : ""}" onclick="openStudentModal('${u._id}')">
+                    <span class="rank">${medal}</span>
+                    <span class="leader-name">
+                        ${getInitials(u.name)} ${u.name}${isMe ? " (You)" : ""}
+                        <span class="dept-tag">${u.department || "TECH"}</span>
+                    </span>
+                    <span>${u.level_title || "Rookie"}</span>
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${skills}</span>
+                    <strong>${(u.xp || 0).toLocaleString()} XP</strong>
+                </div>`;
+            }).join("");
+        }
+
+        function filterByDept(dept) {
+            currentDept = dept;
+            document.querySelectorAll("#dept-filter-group .filter-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-dept") === dept);
+            });
+            renderTable();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val;
+            renderTable();
+        }
+
+        // ── MODAL ──────────────────────────────────────────────────────────────
+        function openStudentModal(userId) {
+            const user = allUsers.find(u => u._id === userId);
+            if (!user) return;
+
+            const rank = allUsers.indexOf(user) + 1;
+            document.getElementById("modal-avatar").textContent = getInitials(user.name);
+            document.getElementById("modal-name").textContent = user.name;
+            document.getElementById("modal-dept-year").textContent = `${getDepartmentFullName(user.department)}${user.year ? " • Year " + user.year : ""}`;
+            document.getElementById("modal-level-badge").textContent = `🏆 ${user.level_title || "Adept Mentor"}`;
+            document.getElementById("modal-xp").textContent = (user.xp || 0).toLocaleString();
+            document.getElementById("modal-rating").textContent = (user.rating || 5.0).toFixed(1) + " ⭐";
+            document.getElementById("modal-reviews").textContent = user.review_count || 0;
+            document.getElementById("modal-rank").textContent = `#${rank}`;
+
+            // Skills teach
+            const teachEl = document.getElementById("modal-skills-teach");
+            teachEl.innerHTML = (user.skills_teach && user.skills_teach.length > 0)
+                ? user.skills_teach.map(s => `<span class="skill-chip">✨ ${s.skill_name}</span>`).join("")
+                : `<span style="font-size:11px;color:#888">No skills listed yet</span>`;
+
+            // Skills learn
+            const learnEl = document.getElementById("modal-skills-learn");
+            learnEl.innerHTML = (user.skills_learn && user.skills_learn.length > 0)
+                ? user.skills_learn.map(s => `<span class="skill-chip learn">📚 ${s.skill_name}</span>`).join("")
+                : `<span style="font-size:11px;color:#888">Open to all skills</span>`;
+
+            document.getElementById("contributor-modal").classList.add("active");
+        }
+
+        function closeModal(e) {
+            if (e.target.id === "contributor-modal") {
+                document.getElementById("contributor-modal").classList.remove("active");
+            }
+        }
+
+        function closeModalDirect() {
+            document.getElementById("contributor-modal").classList.remove("active");
+        }
+
+        // ── CONFETTI CELEBRATION EFFECT ────────────────────────────────────────
+        function triggerCheerEffect(e) {
+            if (e) e.stopPropagation();
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ["#6366f1", "#f59e0b", "#10b981", "#ec4899", "#3b82f6", "#eab308"];
+
+            for (let i = 0; i < 90; i++) {
+                particles.push({
+                    x: canvas.width / 2 + (Math.random() * 200 - 100),
+                    y: canvas.height / 3,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: Math.random() * -12 - 4,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    rotation: Math.random() * 360,
+                    vRot: Math.random() * 10 - 5
+                });
+            }
+
+            let animId;
+            function renderConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.4; // gravity
+                    p.alpha -= 0.015;
+                    p.rotation += p.vRot;
+
+                    if (p.alpha > 0) {
+                        alive = true;
+                        ctx.save();
+                        ctx.globalAlpha = p.alpha;
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rotation * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                        ctx.restore();
+                    }
+                });
+
+                if (alive) {
+                    animId = requestAnimationFrame(renderConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    cancelAnimationFrame(animId);
+                }
+            }
+            renderConfetti();
+        }
+
+        loadLeaderboard().catch(err => {
+            console.error(err);
+            if (err.message && err.message.includes("401")) window.location.href = "login.html";
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .slot-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #7dd3fc;
+            margin: 4px 4px 4px 0;
+        }
+        .slot-tag button {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0 2px;
+        }
+        .slot-tag button:hover {
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">🔄 Skill<span>Swap</span></div>
+        <div class="profile-mini">
+            <div class="profile-avatar" id="sidebar-avatar">👤</div>
+            <div>
+                <h3 id="sidebar-name">Loading...</h3>
+                <p id="sidebar-meta"></p>
+            </div>
+        </div>
+        <nav class="side-menu">
+            <a href="dashboard.html">🏠 Dashboard</a>
+            <a href="profile.html" class="active">👤 My Profile</a>
+            <a href="matches.html">🧠 SkillSync Matches</a>
+            <a href="sessions.html">📅 My Sessions</a>
+            <a href="rating.html">⭐ Rate Session</a>
+            <a href="leaderboard.html">🏆 Leaderboard</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="greeting">Your Profile</p>
+                <h1>My Skill Profile</h1>
+            </div>
+            <div class="header-actions">
+                <button class="notification-btn">🔔</button>
+                <div class="header-avatar" id="header-avatar">👤</div>
+            </div>
+        </header>
+
+        <!-- PROFILE BANNER -->
+        <section class="profile-banner">
+            <div class="large-avatar" id="large-avatar">👤</div>
+            <div class="profile-main-info">
+                <h2 id="profile-name">Loading...</h2>
+                <p id="profile-dept" style="font-weight:600;color:#7dd3fc;margin-top:2px"></p>
+                <p id="profile-year" style="color:#94a3b8;font-size:0.9rem"></p>
+                <p id="profile-bio" style="color:#cbd5e1;margin-top:6px"></p>
+            </div>
+            <button class="edit-profile-btn" onclick="toggleEditMode()">✏️ Edit Profile</button>
+        </section>
+
+        <!-- EDIT FORM (hidden by default) -->
+        <section class="dashboard-card" id="edit-form" style="display:none;margin-bottom:1.5rem">
+            <div class="card-heading">
+                <div><span class="card-label">EDIT</span><h2>Update Your Profile & Availability Slots</h2></div>
+            </div>
+            <div style="display:grid;gap:1rem;grid-template-columns:1fr 1fr">
+                <div>
+                    <label style="color:#94a3b8;font-size:0.8rem;display:block;margin-bottom:4px">Full Name</label>
+                    <input id="edit-name" type="text" placeholder="Your name" style="width:100%;padding:.6rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                </div>
+                <div>
+                    <label style="color:#94a3b8;font-size:0.8rem;display:block;margin-bottom:4px">Department</label>
+                    <select id="edit-dept" style="width:100%;padding:.6rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                        <option value="AIDS">Artificial Intelligence & Data Science (AIDS)</option>
+                        <option value="CSE">Computer Science & Engineering (CSE)</option>
+                        <option value="ECE">Electronics & Communication Engineering (ECE)</option>
+                        <option value="EEE">Electrical & Electronics Engineering (EEE)</option>
+                        <option value="MECH">Mechanical Engineering (MECH)</option>
+                        <option value="IT">Information Technology (IT)</option>
+                        <option value="CIVIL">Civil Engineering (CIVIL)</option>
+                        <option value="BIOTECH">Biotechnology Engineering (BIOTECH)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="color:#94a3b8;font-size:0.8rem;display:block;margin-bottom:4px">Year of Study</label>
+                    <select id="edit-year" style="width:100%;padding:.6rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="color:#94a3b8;font-size:0.8rem;display:block;margin-bottom:4px">Skills I Can Teach (comma-separated)</label>
+                    <input id="edit-teach" type="text" placeholder="Python, CAD, Java, Figma" style="width:100%;padding:.6rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                </div>
+                <div style="grid-column:1/-1">
+                    <label style="color:#94a3b8;font-size:0.8rem;display:block;margin-bottom:4px">Skills I Want to Learn (comma-separated)</label>
+                    <input id="edit-learn" type="text" placeholder="UI/UX Design, Machine Learning, React" style="width:100%;padding:.6rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                </div>
+                <div style="grid-column:1/-1">
+                    <label style="color:#94a3b8;font-size:0.8rem;display:block;margin-bottom:4px">Bio</label>
+                    <textarea id="edit-bio" placeholder="Tell your peers about yourself, your interests, and what you love learning..." style="width:100%;padding:.6rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0;resize:vertical;min-height:70px"></textarea>
+                </div>
+
+                <!-- AVAILABILITY SLOTS EDITOR -->
+                <div style="grid-column:1/-1;background:#0f172a;padding:1rem;border-radius:8px;border:1px solid #334155">
+                    <label style="color:#7dd3fc;font-size:0.9rem;display:block;margin-bottom:8px;font-weight:600">📅 My Availability Slots</label>
+                    <div id="edit-slots-container" style="margin-bottom:1rem">
+                        <!-- Rendered dynamically -->
+                    </div>
+                    
+                    <div style="display:grid;gap:0.5rem;grid-template-columns:2fr 1fr 1fr auto;align-items:end">
+                        <div>
+                            <label style="color:#94a3b8;font-size:0.75rem;display:block;margin-bottom:2px">Days</label>
+                            <select id="new-slot-day" style="width:100%;padding:.5rem;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#e2e8f0;font-size:0.85rem">
+                                <option value="Friday" selected>Friday</option>
+                                <option value="Saturday">Saturday</option>
+                                <option value="Sunday">Sunday</option>
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="color:#94a3b8;font-size:0.75rem;display:block;margin-bottom:2px">Start Time</label>
+                            <input id="new-slot-start" type="time" value="16:00" style="width:100%;padding:.5rem;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#e2e8f0;font-size:0.85rem">
+                        </div>
+                        <div>
+                            <label style="color:#94a3b8;font-size:0.75rem;display:block;margin-bottom:2px">End Time</label>
+                            <input id="new-slot-end" type="time" value="18:00" style="width:100%;padding:.5rem;background:#1e293b;border:1px solid #334155;border-radius:6px;color:#e2e8f0;font-size:0.85rem">
+                        </div>
+                        <div>
+                            <button type="button" onclick="addSlotFromForm()" style="background:#0ea5e9;color:#fff;border:none;padding:.55rem 1rem;border-radius:6px;cursor:pointer;font-weight:600;font-size:0.85rem">+ Add Slot</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:1rem;display:flex;gap:1rem">
+                <button onclick="saveProfile()" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:.6rem 1.5rem;border:none;border-radius:8px;cursor:pointer;font-weight:600">💾 Save Changes</button>
+                <button onclick="toggleEditMode()" style="background:#1e293b;color:#94a3b8;padding:.6rem 1.5rem;border:1px solid #334155;border-radius:8px;cursor:pointer">Cancel</button>
+            </div>
+            <p id="save-msg" style="color:#4ade80;margin-top:.5rem;display:none;font-weight:600">✓ Profile updated successfully!</p>
+        </section>
+
+        <!-- PROFILE GRID -->
+        <section class="profile-grid">
+
+            <!-- STATS -->
+            <div class="dashboard-card">
+                <div class="card-heading">
+                    <div><span class="card-label">SKILLSWAP STATS</span><h2>My Progress</h2></div>
+                </div>
+                <div class="profile-stats">
+                    <div><strong id="p-reviews">0</strong><span>Reviews</span></div>
+                    <div><strong id="p-rating">5.0</strong><span>Rating ⭐</span></div>
+                    <div><strong id="p-xp">0</strong><span>XP Points</span></div>
+                    <div><strong id="p-coins">0</strong><span>Coins 🪙</span></div>
+                </div>
+            </div>
+
+            <!-- TEACH SKILLS -->
+            <div class="dashboard-card skill-manager">
+                <div class="card-heading">
+                    <div><span class="card-label">TEACH</span><h2>Skills I Can Teach</h2></div>
+                </div>
+                <div class="skill-tags large" id="teach-skills-display">
+                    <span style="color:#888">No skills listed</span>
+                </div>
+            </div>
+
+            <!-- LEARN SKILLS -->
+            <div class="dashboard-card skill-manager">
+                <div class="card-heading">
+                    <div><span class="card-label">LEARN</span><h2>Skills I Want To Learn</h2></div>
+                </div>
+                <div class="skill-tags large learning" id="learn-skills-display">
+                    <span style="color:#888">No skills listed</span>
+                </div>
+            </div>
+
+            <!-- AVAILABILITY -->
+            <div class="dashboard-card">
+                <div class="card-heading">
+                    <div><span class="card-label">AVAILABILITY</span><h2>My Available Slots</h2></div>
+                    <button onclick="toggleEditMode()" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:0.85rem">+ Manage Slots</button>
+                </div>
+                <div class="availability-list" id="avail-list">
+                    <p style="color:#888">No slots configured yet</p>
+                </div>
+            </div>
+
+            <!-- TRUST SCORE -->
+            <div class="dashboard-card trust-card">
+                <div class="trust-circle" id="trust-score">—</div>
+                <div>
+                    <span class="card-label">TRUST SCORE</span>
+                    <h2 id="trust-label">Loading...</h2>
+                    <p id="trust-desc">Based on your peer reputation and completed reviews.</p>
+                </div>
+            </div>
+
+            <!-- BADGES -->
+            <div class="dashboard-card">
+                <div class="card-heading">
+                    <div><span class="card-label">ACHIEVEMENTS</span><h2>My Badges</h2></div>
+                </div>
+                <div id="badges-display" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem">
+                    <p style="color:#888">No badges yet</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        requireAuth();
+        let _user = null;
+        let _currentSlots = [];
+
+        function renderEditSlots() {
+            const container = document.getElementById("edit-slots-container");
+            if (!_currentSlots || !_currentSlots.length) {
+                container.innerHTML = "<p style='color:#64748b;font-size:0.85rem'>No slots added. Use the inputs below to add availability slots.</p>";
+                return;
+            }
+            container.innerHTML = _currentSlots.map((s, idx) => `
+                <div class="slot-tag">
+                    <span>📅 ${s.day} • ⏰ ${s.start_time} – ${s.end_time}</span>
+                    <button type="button" onclick="removeSlot(${idx})" title="Remove slot">×</button>
+                </div>
+            `).join("");
+        }
+
+        function addSlotFromForm() {
+            const day = document.getElementById("new-slot-day").value;
+            const start = document.getElementById("new-slot-start").value;
+            const end = document.getElementById("new-slot-end").value;
+
+            if (!start || !end) {
+                alert("Please select both start time and end time.");
+                return;
+            }
+
+            _currentSlots.push({ day, start_time: start, end_time: end });
+            renderEditSlots();
+        }
+
+        function removeSlot(index) {
+            _currentSlots.splice(index, 1);
+            renderEditSlots();
+        }
+
+        function toggleEditMode() {
+            const form = document.getElementById("edit-form");
+            const isShowing = form.style.display === "block";
+            form.style.display = isShowing ? "none" : "block";
+
+            if (!isShowing && _user) {
+                document.getElementById("edit-name").value = _user.name || "";
+                
+                // Match department select
+                const deptShort = getDepartmentShort(_user.department);
+                const deptSelect = document.getElementById("edit-dept");
+                if (deptSelect.querySelector(`option[value="${deptShort}"]`)) {
+                    deptSelect.value = deptShort;
+                }
+
+                document.getElementById("edit-year").value = _user.year || "1";
+                document.getElementById("edit-teach").value = (_user.skills_teach || []).map(s => s.skill_name).join(", ");
+                document.getElementById("edit-learn").value = (_user.skills_learn || []).map(s => s.skill_name).join(", ");
+                document.getElementById("edit-bio").value = _user.bio || "";
+                _currentSlots = Array.isArray(_user.availability) ? JSON.parse(JSON.stringify(_user.availability)) : [];
+                renderEditSlots();
+                form.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        async function saveProfile() {
+            const teachRaw = document.getElementById("edit-teach").value;
+            const learnRaw = document.getElementById("edit-learn").value;
+
+            const payload = {
+                name: document.getElementById("edit-name").value.trim(),
+                department: document.getElementById("edit-dept").value,
+                year: parseInt(document.getElementById("edit-year").value) || 1,
+                bio: document.getElementById("edit-bio").value.trim(),
+                skills_teach: teachRaw.split(",").map(s => s.trim()).filter(Boolean).map(skill_name => ({ skill_name, level: 3 })),
+                skills_learn: learnRaw.split(",").map(s => s.trim()).filter(Boolean).map(skill_name => ({ skill_name, level: 1 })),
+                availability: _currentSlots
+            };
+
+            try {
+                await apiFetch("/users/" + _user._id, {
+                    method: "PUT",
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                const msg = document.getElementById("save-msg");
+                msg.style.display = "block";
+                setTimeout(() => msg.style.display = "none", 3000);
+                await loadProfile();
+                document.getElementById("edit-form").style.display = "none";
+            } catch (e) {
+                alert("Save failed: " + e.message);
+            }
+        }
+
+        async function loadProfile() {
+            _user = await apiFetch("/auth/me", { headers: getAuthHeaders() });
+
+            // Sidebar & header
+            const init = getInitials(_user.name);
+            document.getElementById("sidebar-name").textContent = _user.name;
+            const deptCode = getDepartmentShort(_user.department);
+            document.getElementById("sidebar-meta").textContent =
+                `${deptCode}${_user.year ? " • " + _user.year + getYearSuffix(_user.year) + " Year" : ""}`;
+            document.getElementById("header-avatar").textContent = init;
+            document.getElementById("sidebar-avatar").textContent = init;
+            document.getElementById("large-avatar").textContent = init;
+
+            // Banner
+            document.getElementById("profile-name").textContent = _user.name;
+            const fullDept = getDepartmentFullName(_user.department);
+            document.getElementById("profile-dept").textContent = "🎓 " + fullDept;
+            document.getElementById("profile-year").textContent = _user.year ? "📚 " + _user.year + getYearSuffix(_user.year) + " Year Student" : "";
+            document.getElementById("profile-bio").textContent = _user.bio || "No bio added yet. Click 'Edit Profile' to share a quick intro.";
+
+            // Stats
+            document.getElementById("p-reviews").textContent = _user.review_count || 0;
+            document.getElementById("p-rating").textContent = _user.rating ? Number(_user.rating).toFixed(1) : "5.0";
+            document.getElementById("p-xp").textContent = (_user.xp || 0).toLocaleString();
+            document.getElementById("p-coins").textContent = (_user.coins || 0).toLocaleString();
+
+            // Skills
+            const teach = _user.skills_teach || [];
+            const learn = _user.skills_learn || [];
+            document.getElementById("teach-skills-display").innerHTML = teach.length
+                ? teach.map(s => `<span>${s.skill_name}</span>`).join("") : "<span style='color:#888'>None added</span>";
+            document.getElementById("learn-skills-display").innerHTML = learn.length
+                ? learn.map(s => `<span>${s.skill_name}</span>`).join("") : "<span style='color:#888'>None added</span>";
+
+            // Availability Slots
+            const avail = _user.availability || [];
+            document.getElementById("avail-list").innerHTML = avail.length
+                ? avail.map(a => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1e293b;border-radius:8px;margin-bottom:6px;border:1px solid #334155">
+                        <span style="color:#e2e8f0;font-weight:500">📅 ${a.day}</span>
+                        <strong style="color:#7dd3fc;font-size:0.9rem">⏰ ${a.start_time} – ${a.end_time}</strong>
+                    </div>
+                `).join("")
+                : "<p style='color:#888'>No slots configured yet. Click '+ Manage Slots' above to set when you can learn or teach!</p>";
+
+            // Trust score
+            const ratingScore = (_user.rating || 5.0) * 18 + Math.min(10, (_user.review_count || 0) * 2);
+            const trust = Math.min(100, Math.round(ratingScore));
+            document.getElementById("trust-score").textContent = trust || "95";
+            document.getElementById("trust-label").textContent = trust >= 90 ? "Excellent ⭐" : trust >= 75 ? "Very Good 👍" : "Building Reputation 🌱";
+
+            // Badges
+            const badges = _user.badges || [];
+            document.getElementById("badges-display").innerHTML = badges.length
+                ? badges.map(b => `<span style="background:#1e3a5f;color:#7dd3fc;border-radius:20px;padding:5px 14px;font-size:0.85rem;border:1px solid #0284c7;font-weight:500">🏅 ${b}</span>`).join("")
+                : "<p style='color:#888'>Complete sessions and earn badges!</p>";
+        }
+
+        loadProfile().catch(err => {
+            console.error(err);
+            if (err.message && err.message.includes("401")) window.location.href = "login.html";
+        });
+    </script>
+
+</body>
+</html>

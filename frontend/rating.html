@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate Session | SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .star-btn {
+            font-size: 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #475569;
+            transition: color 0.2s, transform 0.1s;
+            padding: 0 4px;
+        }
+        .star-btn.selected, .star-btn:hover {
+            color: #f59e0b;
+            transform: scale(1.15);
+        }
+        .rating-item-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #1e293b;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">🔄 Skill<span>Swap</span></div>
+        <div class="profile-mini">
+            <div class="profile-avatar" id="sidebar-avatar">👤</div>
+            <div>
+                <h3 id="sidebar-name">Loading...</h3>
+                <p id="sidebar-meta"></p>
+            </div>
+        </div>
+        <nav class="side-menu">
+            <a href="dashboard.html">🏠 Dashboard</a>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="matches.html">🧠 SkillSync Matches</a>
+            <a href="sessions.html">📅 My Sessions</a>
+            <a href="rating.html" class="active">⭐ Rate Session</a>
+            <a href="leaderboard.html">🏆 Leaderboard</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="greeting">Share Your Experience</p>
+                <h1>Rate Your Learning Session ⭐</h1>
+            </div>
+            <div class="header-actions">
+                <button class="notification-btn">🔔</button>
+                <div class="header-avatar" id="header-avatar">👤</div>
+            </div>
+        </header>
+
+        <!-- RATING CONTAINER -->
+        <section class="rating-container">
+
+            <div class="rating-card">
+
+                <div class="form-group" style="margin-bottom:1.5rem">
+                    <label style="color:#94a3b8;font-size:0.85rem;display:block;margin-bottom:6px">Select Peer / Session to Rate</label>
+                    <select id="targetStudentSelect" style="width:100%;padding:.7rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:0.95rem">
+                        <option value="">Select a student to rate...</option>
+                    </select>
+                </div>
+
+                <div class="rating-person" id="reviewedPersonBox">
+                    <div class="rating-avatar" id="targetAvatar" style="font-size:1.4rem;background:#1e293b;border:2px solid #0ea5e9;color:#7dd3fc">👤</div>
+                    <h2 id="targetName">Select a peer student</h2>
+                    <p id="targetDetails">Choose a peer from the dropdown to review</p>
+                </div>
+
+                <!-- STARS -->
+                <div class="star-rating">
+                    <p>How was your peer learning experience?</p>
+                    <div class="stars" id="starsContainer">
+                        <button type="button" class="star-btn" data-rating="1">★</button>
+                        <button type="button" class="star-btn" data-rating="2">★</button>
+                        <button type="button" class="star-btn" data-rating="3">★</button>
+                        <button type="button" class="star-btn" data-rating="4">★</button>
+                        <button type="button" class="star-btn" data-rating="5">★</button>
+                    </div>
+                    <p id="ratingText" class="rating-text">Click on stars to rate</p>
+                </div>
+
+                <!-- FEEDBACK -->
+                <div class="feedback-section">
+                    <label style="color:#94a3b8;font-size:0.85rem;display:block;margin-bottom:6px">Your Feedback & Comments</label>
+                    <textarea id="feedback" rows="4" placeholder="How well did they explain concepts? What did you learn together?" style="width:100%;padding:.7rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0"></textarea>
+                </div>
+
+                <button id="submitRating" class="submit-rating-btn" style="width:100%;margin-top:1rem">⭐ Submit Rating & Award XP</button>
+                <p id="rating-success-msg" style="color:#4ade80;font-weight:600;text-align:center;margin-top:0.8rem;display:none">✓ Rating submitted! XP & Coins awarded to both users.</p>
+            </div>
+
+            <!-- RATING INFO -->
+            <div class="rating-info">
+                <span class="card-label">WHY RATE?</span>
+                <h2>Help your community grow 🌱</h2>
+
+                <div class="rating-benefit">
+                    <span>⭐</span>
+                    <p>Your rating builds authentic reputation scores for peer teachers.</p>
+                </div>
+                <div class="rating-benefit">
+                    <span>🎁</span>
+                    <p>You earn <strong>+25 XP</strong> for reviewing, and your tutor earns <strong>+50 XP</strong>!</p>
+                </div>
+                <div class="rating-benefit">
+                    <span>🏆</span>
+                    <p>High ratings unlock mentor badges and climb the college leaderboard.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PREVIOUS RATINGS -->
+        <section class="dashboard-card previous-ratings" style="margin-top:1.5rem">
+            <div class="card-heading">
+                <div>
+                    <span class="card-label">COMMUNITY FEEDBACK</span>
+                    <h2>Recent Reviews & Ratings</h2>
+                </div>
+            </div>
+            <div id="previousRatings">
+                <p style="color:#888;text-align:center;padding:1rem">Loading reviews...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        requireAuth();
+
+        let _currentUser = null;
+        let _allUsers = [];
+        let _selectedRating = 5;
+        let _targetQuestId = null;
+
+        // Star interaction
+        const starBtns = document.querySelectorAll(".star-btn");
+        const ratingText = document.getElementById("ratingText");
+        const ratingMsgs = {
+            1: "😞 Needs Improvement",
+            2: "😕 Fair Session",
+            3: "🙂 Good Peer Tutor",
+            4: "😄 Very Helpful & Clear!",
+            5: "🤩 Outstanding Session!"
+        };
+
+        function setRating(val) {
+            _selectedRating = val;
+            starBtns.forEach(btn => {
+                const r = parseInt(btn.dataset.rating);
+                if (r <= val) btn.classList.add("selected");
+                else btn.classList.remove("selected");
+            });
+            ratingText.textContent = ratingMsgs[val] || "Select rating";
+        }
+
+        starBtns.forEach(btn => {
+            btn.addEventListener("click", () => setRating(parseInt(btn.dataset.rating)));
+        });
+
+        // Dropdown selection change
+        document.getElementById("targetStudentSelect").addEventListener("change", function() {
+            const targetId = this.value;
+            const user = _allUsers.find(u => u._id === targetId);
+            if (user) {
+                document.getElementById("targetAvatar").textContent = getInitials(user.name);
+                document.getElementById("targetName").textContent = user.name;
+                const dName = getDepartmentFullName(user.department);
+                const teaches = (user.skills_teach || []).map(s => s.skill_name).join(", ");
+                document.getElementById("targetDetails").textContent = `🎓 ${dName} • Teaches: ${teaches || "Skills"}`;
+            } else {
+                document.getElementById("targetAvatar").textContent = "👤";
+                document.getElementById("targetName").textContent = "Select a peer student";
+                document.getElementById("targetDetails").textContent = "Choose a peer from the dropdown to review";
+            }
+        });
+
+        document.getElementById("submitRating").addEventListener("click", async () => {
+            const targetUserId = document.getElementById("targetStudentSelect").value;
+            const comment = document.getElementById("feedback").value.trim();
+
+            if (!targetUserId) {
+                alert("Please select a student to rate.");
+                return;
+            }
+
+            try {
+                await apiFetch("/reviews/", {
+                    method: "POST",
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({
+                        reviewed_id: targetUserId,
+                        rating: _selectedRating,
+                        comment: comment || "Great learning session!",
+                        quest_id: _targetQuestId
+                    })
+                });
+
+                const msg = document.getElementById("rating-success-msg");
+                msg.style.display = "block";
+                document.getElementById("feedback").value = "";
+                setTimeout(() => msg.style.display = "none", 4000);
+                await loadReviews();
+            } catch (err) {
+                alert("Failed to submit rating: " + err.message);
+            }
+        });
+
+        async function loadReviews() {
+            const container = document.getElementById("previousRatings");
+            try {
+                const reviews = await apiFetch("/reviews/my", { headers: getAuthHeaders() });
+                if (!reviews || !reviews.length) {
+                    container.innerHTML = "<p style='color:#888;text-align:center;padding:1rem'>No reviews given or received yet.</p>";
+                    return;
+                }
+
+                container.innerHTML = reviews.map(r => {
+                    const stars = "⭐".repeat(r.rating || 5);
+                    const isReviewer = r.reviewer_id === _currentUser._id;
+                    const dateStr = r.created_at || "Recent";
+                    const otherName = isReviewer ? (r.reviewed_name || "Peer") : (r.reviewer_name || "Peer");
+                    const roleLabel = isReviewer ? `You rated <strong>${otherName}</strong>` : `<strong>${otherName}</strong> rated you`;
+
+                    return `
+                        <div class="rating-item-card">
+                            <div>
+                                <h4 style="color:#e2e8f0;font-size:0.95rem">${roleLabel}</h4>
+                                <p style="color:#94a3b8;font-size:0.85rem;margin-top:2px">"${r.comment || "Great session"}"</p>
+                                <small style="color:#64748b;font-size:0.75rem">${dateStr}</small>
+                            </div>
+                            <div style="font-size:1.1rem;white-space:nowrap">${stars}</div>
+                        </div>
+                    `;
+                }).join("");
+            } catch (e) {
+                container.innerHTML = "<p style='color:#888;text-align:center'>Could not load review history.</p>";
+            }
+        }
+
+        async function init() {
+            _currentUser = await apiFetch("/auth/me", { headers: getAuthHeaders() });
+
+            // Sidebar
+            document.getElementById("sidebar-name").textContent = _currentUser.name;
+            const deptCode = getDepartmentShort(_currentUser.department);
+            document.getElementById("sidebar-meta").textContent =
+                `${deptCode}${_currentUser.year ? " • " + _currentUser.year + getYearSuffix(_currentUser.year) + " Year" : ""}`;
+            document.getElementById("header-avatar").textContent = getInitials(_currentUser.name);
+            document.getElementById("sidebar-avatar").textContent = getInitials(_currentUser.name);
+
+            // Load users for dropdown
+            _allUsers = await apiFetch("/users/?limit=100", { headers: getAuthHeaders() });
+            const sel = document.getElementById("targetStudentSelect");
+            sel.innerHTML = '<option value="">Select a student to rate...</option>';
+            
+            _allUsers.filter(u => String(u._id) !== String(_currentUser._id)).forEach(u => {
+                const opt = document.createElement("option");
+                opt.value = u._id;
+                const d = getDepartmentShort(u.department);
+                opt.textContent = `${u.name} (${d} • ${u.email})`;
+                sel.appendChild(opt);
+            });
+
+            // Default 5 stars
+            setRating(5);
+
+            // Handle query params
+            const params = new URLSearchParams(window.location.search);
+            const targetId = params.get("targetId");
+            _targetQuestId = params.get("questId");
+            
+            if (targetId) {
+                sel.value = targetId;
+                const event = new Event('change');
+                sel.dispatchEvent(event);
+            }
+
+            await loadReviews();
+        }
+
+        init().catch(err => {
+            if (err.message && err.message.includes("401")) window.location.href = "login.html";
+        });
+    </script>
+
+</body>
+</html>

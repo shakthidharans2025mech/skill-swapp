@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .quest-item-dash {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">🔄 Skill<span>Swap</span></div>
+        <div class="profile-mini">
+            <div class="profile-avatar" id="sidebar-avatar">👤</div>
+            <div>
+                <h3 id="sidebar-name">Loading...</h3>
+                <p id="sidebar-meta"></p>
+            </div>
+        </div>
+        <nav class="side-menu">
+            <a href="dashboard.html" class="active">🏠 Dashboard</a>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="matches.html">🧠 SkillSync Matches</a>
+            <a href="sessions.html">📅 My Sessions</a>
+            <a href="rating.html">⭐ Rate Session</a>
+            <a href="leaderboard.html">🏆 Leaderboard</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOP BAR -->
+        <header class="dashboard-header">
+            <div>
+                <p class="greeting" id="greeting">Good evening 👋</p>
+                <h1 id="welcome-msg">Welcome back!</h1>
+            </div>
+            <div class="header-actions">
+                <button class="notification-btn">🔔</button>
+                <div class="header-avatar" id="header-avatar">👤</div>
+            </div>
+        </header>
+
+        <!-- STATS -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div>
+                    <p>XP Points</p>
+                    <h2 id="stat-xp">0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎖️</div>
+                <div>
+                    <p>Level</p>
+                    <h2 id="stat-level">Rookie</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div>
+                    <p>Rating</p>
+                    <h2 id="stat-rating">5.0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🪙</div>
+                <div>
+                    <p>Coins</p>
+                    <h2 id="stat-coins">0</h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN GRID -->
+        <section class="dashboard-grid">
+
+            <!-- MATCHES -->
+            <div class="dashboard-card matches-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="card-label">SKILLSYNC</span>
+                        <h2>Top Recommended Peers</h2>
+                    </div>
+                    <a href="matches.html">View All →</a>
+                </div>
+                <div id="matches-list">
+                    <p style="color:#888;padding:1rem;">Loading matches...</p>
+                </div>
+            </div>
+
+            <!-- PROFILE SUMMARY -->
+            <div class="dashboard-card profile-summary">
+                <div class="card-heading">
+                    <div>
+                        <span class="card-label">MY SKILLS</span>
+                        <h2>Skill Profile</h2>
+                    </div>
+                    <a href="profile.html">Edit</a>
+                </div>
+
+                <div class="skill-section">
+                    <p>🎓 I Can Teach</p>
+                    <div class="skill-tags" id="teach-tags">
+                        <span style="color:#888">Loading...</span>
+                    </div>
+                </div>
+
+                <div class="skill-section">
+                    <p>📚 I Want to Learn</p>
+                    <div class="skill-tags learning" id="learn-tags">
+                        <span style="color:#888">Loading...</span>
+                    </div>
+                </div>
+
+                <div class="availability-box">
+                    <span>⏰ Badges & Achievements</span>
+                    <div id="badges-list" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- QUESTS / SESSIONS -->
+        <section class="dashboard-card upcoming">
+            <div class="card-heading">
+                <div>
+                    <span class="card-label">ACTIVE QUESTS & PROGRESS</span>
+                    <h2>Your Learning Quests</h2>
+                </div>
+                <a href="sessions.html">All Sessions →</a>
+            </div>
+            <div id="quests-list">
+                <p style="color:#888;padding:1rem 0;">Loading quests...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        requireAuth();
+
+        async function loadDashboard() {
+            // Load current user
+            const user = await apiFetch("/auth/me", { headers: getAuthHeaders() });
+            window._currentUser = user;
+
+            // Greeting
+            document.getElementById("greeting").textContent = getTimeGreeting() + " 👋";
+            document.getElementById("welcome-msg").textContent = "Welcome back, " + (user.name || "User") + "!";
+
+            // Sidebar
+            document.getElementById("sidebar-name").textContent = user.name;
+            const dShort = getDepartmentShort(user.department);
+            document.getElementById("sidebar-meta").textContent =
+                `${dShort}${user.year ? " • " + user.year + getYearSuffix(user.year) + " Year" : ""}`;
+
+            // Header avatar initials
+            const initials = getInitials(user.name);
+            document.getElementById("header-avatar").textContent = initials;
+            document.getElementById("sidebar-avatar").textContent = initials;
+
+            // Stats
+            document.getElementById("stat-xp").textContent = (user.xp || 0).toLocaleString();
+            document.getElementById("stat-level").textContent = user.level_title || "Rookie";
+            document.getElementById("stat-rating").textContent = user.rating ? Number(user.rating).toFixed(1) : "5.0";
+            document.getElementById("stat-coins").textContent = (user.coins || 0).toLocaleString();
+
+            // Skills
+            const teachTags = document.getElementById("teach-tags");
+            const learnTags = document.getElementById("learn-tags");
+            teachTags.innerHTML = (user.skills_teach || []).length
+                ? user.skills_teach.map(s => `<span>${s.skill_name}</span>`).join("")
+                : "<span style='color:#888'>None added yet</span>";
+            learnTags.innerHTML = (user.skills_learn || []).length
+                ? user.skills_learn.map(s => `<span>${s.skill_name}</span>`).join("")
+                : "<span style='color:#888'>None added yet</span>";
+
+            // Badges
+            const badgesList = document.getElementById("badges-list");
+            badgesList.innerHTML = (user.badges || []).length
+                ? user.badges.map(b => `<span style="background:#1e3a5f;color:#7dd3fc;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:500;border:1px solid #0284c7">🏅 ${b}</span>`).join("")
+                : "<span style='color:#888;font-size:0.85rem'>Complete quests to earn badges!</span>";
+
+            // Load top 3 users as "matches" preview
+            loadTopMatches(user);
+
+            // Load quests
+            loadQuests(user);
+        }
+
+        async function loadTopMatches(currentUser) {
+            try {
+                const users = await apiFetch("/users/?limit=10", { headers: getAuthHeaders() });
+                const others = users.filter(u => u._id !== currentUser._id).slice(0, 3);
+                const list = document.getElementById("matches-list");
+
+                if (!others.length) {
+                    list.innerHTML = "<p style='color:#888;padding:1rem'>No other users found yet.</p>";
+                    return;
+                }
+
+                list.innerHTML = others.map(u => {
+                    const myLearn = (currentUser.skills_learn || []).map(s => s.skill_name.toLowerCase());
+                    const theirTeach = (u.skills_teach || []).map(s => s.skill_name);
+                    const matchingTeach = theirTeach.filter(s => myLearn.some(ml => ml.includes(s.toLowerCase()) || s.toLowerCase().includes(ml)));
+                    const displaySkill = matchingTeach[0] || (theirTeach[0] || "Skills");
+                    const d = getDepartmentShort(u.department);
+
+                    return `<div class="match-item">
+                        <div class="match-person">
+                            <div class="match-avatar">${getInitials(u.name)}</div>
+                            <div>
+                                <h3>${u.name}</h3>
+                                <p>${getDepartmentFullName(u.department)}${u.year ? " • " + u.year + getYearSuffix(u.year) + " Year" : ""}</p>
+                            </div>
+                        </div>
+                        <div class="match-info">
+                            <div class="match-percentage">${u.rating ? Number(u.rating).toFixed(1) : "5.0"} ⭐</div>
+                            <p>🎓 Teaches: ${displaySkill}</p>
+                        </div>
+                        <a href="sessions.html?studentId=${u._id}&skill=${encodeURIComponent(displaySkill)}" class="small-btn">Connect</a>
+                    </div>`;
+                }).join("");
+            } catch (e) {
+                document.getElementById("matches-list").innerHTML = "<p style='color:#888'>Could not load matches.</p>";
+            }
+        }
+
+        async function loadQuests(currentUser) {
+            try {
+                const allUsers = await apiFetch("/users/?limit=100", { headers: getAuthHeaders() });
+                const userMap = {};
+                allUsers.forEach(u => { userMap[u._id] = u; });
+
+                const quests = await apiFetch("/quests/my", { headers: getAuthHeaders() });
+                const questsEl = document.getElementById("quests-list");
+
+                const nextLevelXp = getNextLevelXp(currentUser.xp || 0);
+                const currentXp = currentUser.xp || 0;
+                const pct = nextLevelXp > 0 ? Math.min(100, Math.round((currentXp / nextLevelXp) * 100)) : 100;
+
+                let activeSessionsHtml = "";
+                if (quests && quests.length) {
+                    const myId = String(currentUser._id || currentUser.id);
+                    activeSessionsHtml = `
+                        <div style="margin-top:1rem;display:flex;flex-direction:column;gap:6px">
+                            <p style="color:#7dd3fc;font-size:0.85rem;font-weight:600">Your Recent Sessions & Requests:</p>
+                            ${quests.slice(0, 4).map(q => {
+                                const isInitiator = String(q.initiator_id) === myId;
+                                const isReceiver = String(q.receiver_id) === myId;
+                                const otherId = isInitiator ? String(q.receiver_id) : String(q.initiator_id);
+                                const other = userMap[otherId] || { name: "Peer Student" };
+                                const learnSkill = isInitiator ? q.receiver_teaches : q.initiator_teaches;
+                                const time = q.time_slots && q.time_slots[0] ? q.time_slots[0] : "Flexible";
+                                
+                                let roleText = isReceiver ? "📥 Incoming" : "📤 Sent";
+                                if (q.status === "ACCEPTED") roleText = "🤝 Confirmed";
+                                if (q.status === "COMPLETED") roleText = "🏆 Completed";
+
+                                return `
+                                    <div class="quest-item-dash">
+                                        <div>
+                                            <strong style="color:#e2e8f0">${escapeHtml(other.name)}</strong>
+                                            <span style="font-size:0.75rem;padding:1px 6px;border-radius:4px;margin-left:6px;background:#334155;color:#7dd3fc">${roleText}</span>
+                                            <span style="color:#94a3b8;font-size:0.82rem;display:block;margin-top:2px">Skill: ${escapeHtml(learnSkill)} • ⏰ ${escapeHtml(time)}</span>
+                                        </div>
+                                        <div style="display:flex;gap:6px;align-items:center">
+                                            <span class="request-status ${q.status.toLowerCase()}">${q.status}</span>
+                                            ${isReceiver && q.status === "PENDING" ? `<a href="sessions.html" style="background:#10b981;color:#fff;padding:3px 8px;border-radius:4px;font-size:0.75rem;text-decoration:none;font-weight:600">Review</a>` : ""}
+                                            ${q.status === "ACCEPTED" ? `<a href="sessions.html" style="background:#6366f1;color:#fff;padding:3px 8px;border-radius:4px;font-size:0.75rem;text-decoration:none;font-weight:600">Complete</a>` : ""}
+                                            ${q.status === "COMPLETED" ? `<a href="rating.html?questId=${q._id}&targetId=${otherId}" style="background:#f59e0b;color:#000;padding:3px 8px;border-radius:4px;font-size:0.75rem;text-decoration:none;font-weight:600">⭐ Rate</a>` : ""}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    `;
+                }
+
+                questsEl.innerHTML = `
+                    <div class="session-content" style="flex-direction:column;gap:1rem">
+                        <div style="display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap">
+                            <div style="background:var(--card-bg,#1a2744);border-radius:12px;padding:1rem 1.5rem;text-align:center;min-width:120px;border:1px solid #334155">
+                                <p style="color:#94a3b8;font-size:0.8rem;margin-bottom:4px">CURRENT LEVEL</p>
+                                <h2 style="color:#7dd3fc;font-size:1.5rem">${currentUser.level_title || "Rookie"}</h2>
+                                <p style="color:#64748b;font-size:0.75rem">Level ${currentUser.level || 1}</p>
+                            </div>
+                            <div style="flex:1;min-width:200px">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                                    <span style="color:#94a3b8;font-size:0.85rem">${currentXp} XP</span>
+                                    <span style="color:#64748b;font-size:0.85rem">Next: ${nextLevelXp} XP</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                                <p style="color:#94a3b8;font-size:0.8rem;margin-top:6px">${pct}% to next level — complete quests & rate peers to earn XP!</p>
+                            </div>
+                        </div>
+                        ${activeSessionsHtml}
+                        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.5rem">
+                            <a href="matches.html" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:.6rem 1.2rem;border-radius:8px;text-decoration:none;font-size:0.9rem">🧠 Find Skill Matches</a>
+                            <a href="sessions.html" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;padding:.6rem 1.2rem;border-radius:8px;text-decoration:none;font-size:0.9rem">📅 Schedule a Session</a>
+                        </div>
+                    </div>`;
+            } catch (e) {
+                document.getElementById("quests-list").innerHTML = "<p style='color:#888'>Could not load quest data.</p>";
+            }
+        }
+
+        function getNextLevelXp(xp) {
+            if (xp >= 5000) return 5000;
+            if (xp >= 3000) return 5000;
+            if (xp >= 1500) return 3000;
+            if (xp >= 800) return 1500;
+            if (xp >= 400) return 800;
+            if (xp >= 200) return 400;
+            if (xp >= 50) return 200;
+            return 50;
+        }
+
+        loadDashboard().catch(err => {
+            console.error(err);
+            if (err.message && err.message.includes("401")) {
+                window.location.href = "login.html";
+            }
+        });
+    </script>
+
+</body>
+</html>

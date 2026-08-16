@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Learning Sessions & Requests | SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* SESSION PAGE STYLES */
+        .session-tabs-nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 0.75rem;
+        }
+
+        .session-tab-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .session-tab-btn:hover {
+            background: #334155;
+            color: #ffffff;
+        }
+
+        .session-tab-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .tab-badge-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .session-card-item {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem 1.4rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .session-card-item:hover {
+            border-color: #6366f1;
+        }
+
+        .session-card-item.incoming {
+            border-left: 4px solid #38bdf8;
+        }
+
+        .session-card-item.outgoing {
+            border-left: 4px solid #a855f7;
+        }
+
+        .session-card-item.accepted {
+            border-left: 4px solid #10b981;
+        }
+
+        .session-card-item.completed {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .session-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .session-user-details {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .session-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #7dd3fc;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .session-names-wrap h3 {
+            font-size: 1.05rem;
+            color: #e2e8f0;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .role-indicator-pill {
+            font-size: 0.72rem;
+            padding: 0.15rem 0.55rem;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .role-indicator-pill.incoming {
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .role-indicator-pill.outgoing {
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .session-status-badge {
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .session-status-badge.pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .session-status-badge.accepted {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .session-status-badge.completed {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .session-status-badge.rejected {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* SKILL EXCHANGE INFO BOX */
+        .session-exchange-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .exchange-half {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .exchange-half small {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .exchange-half strong {
+            font-size: 0.92rem;
+            color: #f8fafc;
+        }
+
+        .exchange-divider {
+            color: #6366f1;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .session-meta-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84rem;
+            color: #94a3b8;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* ACTIONS */
+        .session-actions-row {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: 0.2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action-primary {
+            background: #10b981;
+            color: #ffffff;
+            border: none;
+            padding: 0.5rem 1.1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-action-primary:hover {
+            background: #059669;
+        }
+
+        .btn-action-danger {
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-action-complete {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #ffffff;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-action-complete:hover {
+            opacity: 0.9;
+        }
+
+        .btn-action-rate {
+            background: #f59e0b;
+            color: #0f172a;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: background 0.2s;
+        }
+
+        .btn-action-rate:hover {
+            background: #d97706;
+            color: #ffffff;
+        }
+
+        .slot-pick-btn {
+            background: #1e293b;
+            border: 1px solid #0284c7;
+            color: #7dd3fc;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            margin: 2px;
+        }
+        .slot-pick-btn:hover {
+            background: #0284c7;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">🔄 Skill<span>Swap</span></div>
+        <div class="profile-mini">
+            <div class="profile-avatar" id="sidebar-avatar">👤</div>
+            <div>
+                <h3 id="sidebar-name">Loading...</h3>
+                <p id="sidebar-meta"></p>
+            </div>
+        </div>
+        <nav class="side-menu">
+            <a href="dashboard.html">🏠 Dashboard</a>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="matches.html">🧠 SkillSync Matches</a>
+            <a href="sessions.html" class="active">📅 My Sessions</a>
+            <a href="rating.html">⭐ Rate Session</a>
+            <a href="leaderboard.html">🏆 Leaderboard</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <p class="greeting">Peer Skill Exchange</p>
+                <h1>Session Requests & Scheduling 📅</h1>
+            </div>
+            <div class="header-actions">
+                <button class="notification-btn" title="Notifications">🔔</button>
+                <div class="header-avatar" id="header-avatar">👤</div>
+            </div>
+        </header>
+
+        <section class="session-layout">
+
+            <!-- REQUEST FORM -->
+            <div class="dashboard-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="card-label">NEW REQUEST</span>
+                        <h2>Request a Learning Session</h2>
+                    </div>
+                </div>
+
+                <form id="sessionForm">
+                    <label style="color:#94a3b8;font-size:0.85rem;margin-bottom:4px;display:block">Student Peer to Connect With</label>
+                    <select id="student" required style="width:100%;padding:.65rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0;margin-bottom:1rem">
+                        <option value="">Select a student...</option>
+                    </select>
+
+                    <!-- AVAILABLE SLOTS CONTAINER -->
+                    <div id="peerSlotsContainer" style="display:none;background:#0f172a;border:1px solid #334155;padding:10px 14px;border-radius:8px;margin-bottom:1rem">
+                        <p style="color:#7dd3fc;font-size:0.85rem;font-weight:600;margin-bottom:6px" id="peerSlotsTitle">📅 Available Slots</p>
+                        <div id="peerSlotsList" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+                        <small style="color:#64748b;font-size:0.75rem;display:block;margin-top:4px">Click any slot above to auto-set session time.</small>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:1rem">
+                        <div>
+                            <label style="color:#94a3b8;font-size:0.85rem;margin-bottom:4px;display:block">Skill You Want to Learn (from them)</label>
+                            <select id="skill" required style="width:100%;padding:.65rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                                <option value="">Select partner first</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="color:#94a3b8;font-size:0.85rem;margin-bottom:4px;display:block">Skill You Offer to Teach (in return)</label>
+                            <select id="myOfferSkill" required style="width:100%;padding:.65rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                                <option value="">Select your skill</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom:1rem">
+                        <div>
+                            <label style="color:#94a3b8;font-size:0.85rem;margin-bottom:4px;display:block">Session Date</label>
+                            <input type="date" id="sessionDate" required style="width:100%;padding:.6rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                        </div>
+                        <div>
+                            <label style="color:#94a3b8;font-size:0.85rem;margin-bottom:4px;display:block">Session Time</label>
+                            <input type="time" id="sessionTime" required style="width:100%;padding:.6rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0">
+                        </div>
+                    </div>
+
+                    <label style="color:#94a3b8;font-size:0.85rem;margin-bottom:4px;display:block">Message / Topics to Cover</label>
+                    <textarea id="sessionMessage" rows="3"
+                        placeholder="Introduce yourself and specify topics you'd like to practice or learn..."
+                        style="width:100%;padding:.65rem;background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0;resize:vertical;margin-bottom:1rem"></textarea>
+
+                    <button type="submit" class="send-session-btn" style="width:100%">📩 Send Session Request</button>
+                    <p id="form-msg" style="display:none;margin-top:.5rem;color:#4ade80;font-weight:600"></p>
+                </form>
+            </div>
+
+            <!-- TIPS -->
+            <div class="dashboard-card session-tips">
+                <span class="card-label">SESSION TIPS</span>
+                <h2>How Skill Swap Works 💡</h2>
+                <div class="tip"><span>1</span><p>Choose a student and pick one of their listed availability slots.</p></div>
+                <div class="tip"><span>2</span><p>Select what skill you want to learn, and choose what you'll teach in return.</p></div>
+                <div class="tip"><span>3</span><p>Once accepted by your partner, meet and exchange knowledge.</p></div>
+                <div class="tip"><span>4</span><p>Mark session complete and rate your partner to earn XP & Coins!</p></div>
+            </div>
+
+        </section>
+
+        <!-- SESSIONS TABS & HISTORY -->
+        <section class="dashboard-card requests-section" style="margin-top:1.5rem">
+            <div class="card-heading" style="margin-bottom:1rem">
+                <div>
+                    <span class="card-label">SESSION WORKFLOW</span>
+                    <h2>My Learning Quests & History</h2>
+                </div>
+                <button onclick="loadRequests()" style="background:none;border:1px solid #334155;color:#94a3b8;padding:.3rem .8rem;border-radius:6px;cursor:pointer;font-size:0.85rem">🔄 Refresh</button>
+            </div>
+
+            <!-- WORKFLOW TABS -->
+            <div class="session-tabs-nav">
+                <button class="session-tab-btn active" data-tab="incoming" onclick="setSessionTab('incoming', this)">
+                    <span>📥 Incoming Requests</span>
+                    <span class="tab-badge-count" id="countIncoming">0</span>
+                </button>
+                <button class="session-tab-btn" data-tab="outgoing" onclick="setSessionTab('outgoing', this)">
+                    <span>📤 Outgoing Requests</span>
+                    <span class="tab-badge-count" id="countOutgoing">0</span>
+                </button>
+                <button class="session-tab-btn" data-tab="accepted" onclick="setSessionTab('accepted', this)">
+                    <span>🤝 Confirmed & Active</span>
+                    <span class="tab-badge-count" id="countAccepted">0</span>
+                </button>
+                <button class="session-tab-btn" data-tab="completed" onclick="setSessionTab('completed', this)">
+                    <span>🏆 Completed History</span>
+                    <span class="tab-badge-count" id="countCompleted">0</span>
+                </button>
+                <button class="session-tab-btn" data-tab="all" onclick="setSessionTab('all', this)">
+                    <span>📋 All Sessions</span>
+                </button>
+            </div>
+
+            <!-- REQUESTS CONTAINER -->
+            <div class="request-list" id="requestList">
+                <p style="color:#888;text-align:center;padding:1.5rem">Loading your sessions...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        requireAuth();
+
+        let _allUsers = [];
+        let _currentUser = null;
+        let _allQuests = [];
+        let _activeTab = "incoming";
+
+        function updatePeerSlotsDisplay(user) {
+            const container = document.getElementById("peerSlotsContainer");
+            const list = document.getElementById("peerSlotsList");
+            const title = document.getElementById("peerSlotsTitle");
+
+            if (!user) {
+                container.style.display = "none";
+                return;
+            }
+
+            title.textContent = `📅 ${user.name}'s Available Slots:`;
+            const slots = user.availability || [];
+            
+            if (!slots.length) {
+                list.innerHTML = `<span style="color:#94a3b8;font-size:0.85rem">Flexible schedule — pick any date and time.</span>`;
+            } else {
+                list.innerHTML = slots.map(s => `
+                    <button type="button" class="slot-pick-btn" onclick="applySlotToForm('${s.start_time || "16:00"}')">
+                        📅 ${s.day} (⏰ ${s.start_time} – ${s.end_time})
+                    </button>
+                `).join("");
+            }
+            container.style.display = "block";
+        }
+
+        function applySlotToForm(time) {
+            if (time) {
+                document.getElementById("sessionTime").value = time.padStart(5, "0");
+            }
+        }
+
+        function populateMyTeachableSkills() {
+            const myOfferSel = document.getElementById("myOfferSkill");
+            myOfferSel.innerHTML = "";
+            const teachSkills = _currentUser.skills_teach || [];
+            if (!teachSkills.length) {
+                const opt = document.createElement("option");
+                opt.value = "General Knowledge";
+                opt.textContent = "General Knowledge / Discussion";
+                myOfferSel.appendChild(opt);
+            } else {
+                teachSkills.forEach(s => {
+                    const opt = document.createElement("option");
+                    opt.value = s.skill_name;
+                    opt.textContent = `${s.skill_name} (Level ${s.level || 1})`;
+                    myOfferSel.appendChild(opt);
+                });
+            }
+        }
+
+        // When a student is selected, populate their teachable skills & slots
+        document.getElementById("student").addEventListener("change", function() {
+            const selectedId = this.value;
+            const skillSel = document.getElementById("skill");
+            skillSel.innerHTML = '<option value="">Select skill to learn</option>';
+            
+            const user = _allUsers.find(u => String(u._id) === String(selectedId));
+            if (user) {
+                updatePeerSlotsDisplay(user);
+                if (user.skills_teach && user.skills_teach.length) {
+                    user.skills_teach.forEach(s => {
+                        const opt = document.createElement("option");
+                        opt.value = s.skill_name;
+                        opt.textContent = s.skill_name;
+                        skillSel.appendChild(opt);
+                    });
+                }
+            } else {
+                updatePeerSlotsDisplay(null);
+            }
+        });
+
+        document.getElementById("sessionForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const receiverId = document.getElementById("student").value;
+            const learnSkill = document.getElementById("skill").value;
+            const offerSkill = document.getElementById("myOfferSkill").value || "General Knowledge";
+            const date = document.getElementById("sessionDate").value;
+            const time = document.getElementById("sessionTime").value;
+            const msg = document.getElementById("sessionMessage").value;
+
+            if (!receiverId || !learnSkill) {
+                alert("Please select a student and a skill you want to learn.");
+                return;
+            }
+
+            try {
+                await apiFetch("/quests/", {
+                    method: "POST",
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({
+                        receiver_id: receiverId,
+                        initiator_teaches: offerSkill,
+                        receiver_teaches: learnSkill,
+                        time_slots: [`${date} (${time})`],
+                        session_notes: msg || "Peer skill exchange session"
+                    })
+                });
+                const msgEl = document.getElementById("form-msg");
+                msgEl.textContent = "✓ Session request sent successfully!";
+                msgEl.style.display = "block";
+                setTimeout(() => msgEl.style.display = "none", 4000);
+                document.getElementById("sessionMessage").value = "";
+                
+                // Switch to Outgoing tab
+                setSessionTab("outgoing", document.querySelector('[data-tab="outgoing"]'));
+                await loadRequests();
+            } catch (err) {
+                alert("Error sending request: " + err.message);
+            }
+        });
+
+        async function updateStatus(questId, status) {
+            try {
+                await apiFetch(`/quests/${questId}/status?status=${status}`, {
+                    method: "PUT",
+                    headers: getAuthHeaders()
+                });
+                await loadRequests();
+            } catch (err) {
+                alert("Failed to update status: " + err.message);
+            }
+        }
+
+        function setSessionTab(tabName, btn) {
+            _activeTab = tabName;
+            document.querySelectorAll(".session-tab-btn").forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            renderRequests();
+        }
+
+        function renderRequests() {
+            const listEl = document.getElementById("requestList");
+            const myId = String(_currentUser._id || _currentUser.id);
+            const userMap = {};
+            _allUsers.forEach(u => { userMap[String(u._id)] = u; });
+
+            // Count categories
+            const incomingPending = _allQuests.filter(q => String(q.receiver_id) === myId && q.status === "PENDING");
+            const outgoingPending = _allQuests.filter(q => String(q.initiator_id) === myId && q.status === "PENDING");
+            const acceptedQuests = _allQuests.filter(q => q.status === "ACCEPTED");
+            const completedQuests = _allQuests.filter(q => q.status === "COMPLETED");
+
+            document.getElementById("countIncoming").textContent = incomingPending.length;
+            document.getElementById("countOutgoing").textContent = outgoingPending.length;
+            document.getElementById("countAccepted").textContent = acceptedQuests.length;
+            document.getElementById("countCompleted").textContent = completedQuests.length;
+
+            // Filter for active tab
+            let displayList = [];
+            if (_activeTab === "incoming") {
+                displayList = _allQuests.filter(q => String(q.receiver_id) === myId && q.status === "PENDING");
+            } else if (_activeTab === "outgoing") {
+                displayList = _allQuests.filter(q => String(q.initiator_id) === myId && q.status === "PENDING");
+            } else if (_activeTab === "accepted") {
+                displayList = _allQuests.filter(q => q.status === "ACCEPTED");
+            } else if (_activeTab === "completed") {
+                displayList = _allQuests.filter(q => q.status === "COMPLETED");
+            } else {
+                displayList = _allQuests;
+            }
+
+            if (!displayList.length) {
+                let emptyMsg = "No sessions in this category.";
+                if (_activeTab === "incoming") emptyMsg = "🎉 You have no pending incoming requests. When a peer requests a session from you, it will appear here for you to accept.";
+                if (_activeTab === "outgoing") emptyMsg = "You have no pending outgoing requests. Use the form above to send a request to a peer!";
+                if (_activeTab === "accepted") emptyMsg = "No active/confirmed sessions right now.";
+                if (_activeTab === "completed") emptyMsg = "No completed sessions yet.";
+                listEl.innerHTML = `<p style="color:#94a3b8;text-align:center;padding:2rem">${emptyMsg}</p>`;
+                return;
+            }
+
+            listEl.innerHTML = displayList.map(q => {
+                const isInitiator = String(q.initiator_id) === myId;
+                const isReceiver = String(q.receiver_id) === myId;
+                
+                const otherId = isInitiator ? String(q.receiver_id) : String(q.initiator_id);
+                const other = userMap[otherId] || { name: "Peer Student", department: "College" };
+
+                // Who teaches what
+                // initiator_teaches: What the initiator teaches
+                // receiver_teaches: What the receiver teaches
+                const partnerTeaches = isInitiator ? q.receiver_teaches : q.initiator_teaches;
+                const youTeach = isInitiator ? q.initiator_teaches : q.receiver_teaches;
+                const time = q.time_slots && q.time_slots[0] ? q.time_slots[0] : "Flexible Time";
+
+                let roleBadgeHtml = "";
+                let itemCardClass = "";
+                if (isReceiver && q.status === "PENDING") {
+                    roleBadgeHtml = `<span class="role-indicator-pill incoming">📥 Incoming Request (Needs Your Action)</span>`;
+                    itemCardClass = "incoming";
+                } else if (isInitiator && q.status === "PENDING") {
+                    roleBadgeHtml = `<span class="role-indicator-pill outgoing">📤 Outgoing Request (Awaiting Partner)</span>`;
+                    itemCardClass = "outgoing";
+                } else if (q.status === "ACCEPTED") {
+                    roleBadgeHtml = `<span class="role-indicator-pill incoming" style="background:rgba(16,185,129,0.15);color:#34d399;border-color:rgba(16,185,129,0.3)">🤝 Confirmed SkillSwap</span>`;
+                    itemCardClass = "accepted";
+                } else if (q.status === "COMPLETED") {
+                    roleBadgeHtml = `<span class="role-indicator-pill outgoing" style="background:rgba(99,102,241,0.15);color:#818cf8;border-color:rgba(99,102,241,0.3)">🏆 Completed Quest</span>`;
+                    itemCardClass = "completed";
+                }
+
+                // Action buttons based on status & role
+                let actionsHtml = "";
+                if (q.status === "PENDING" && isReceiver) {
+                    // Receiver can Accept or Decline
+                    actionsHtml = `
+                        <button class="btn-action-primary" onclick="updateStatus('${q._id}', 'ACCEPTED')">✓ Accept Request</button>
+                        <button class="btn-action-danger" onclick="updateStatus('${q._id}', 'REJECTED')">✕ Decline</button>
+                    `;
+                } else if (q.status === "PENDING" && isInitiator) {
+                    // Sender cannot accept their own request; they wait or cancel
+                    actionsHtml = `
+                        <span style="color:#94a3b8;font-size:0.82rem;font-style:italic">⏳ Waiting for ${escapeHtml(other.name)} to accept</span>
+                        <button class="btn-action-danger" style="padding:0.35rem 0.75rem;font-size:0.78rem" onclick="updateStatus('${q._id}', 'REJECTED')">Cancel Request</button>
+                    `;
+                } else if (q.status === "ACCEPTED") {
+                    actionsHtml = `
+                        <button class="btn-action-complete" onclick="updateStatus('${q._id}', 'COMPLETED')">🎉 Mark as Completed</button>
+                    `;
+                } else if (q.status === "COMPLETED") {
+                    actionsHtml = `
+                        <a href="rating.html?questId=${q._id}&targetId=${otherId}&skill=${encodeURIComponent(partnerTeaches)}" class="btn-action-rate">⭐ Rate & Review</a>
+                    `;
+                }
+
+                return `
+                    <div class="session-card-item ${itemCardClass}">
+                        <div class="session-card-top">
+                            <div class="session-user-details">
+                                <div class="session-avatar">${getInitials(other.name)}</div>
+                                <div class="session-names-wrap">
+                                    <h3>
+                                        ${escapeHtml(other.name)}
+                                        ${roleBadgeHtml}
+                                    </h3>
+                                    <div style="font-size:0.8rem;color:#94a3b8">
+                                        ${getDepartmentFullName(other.department)}${other.year ? ` • Year ${other.year}` : ""}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="session-status-badge ${q.status.toLowerCase()}">${q.status}</span>
+                        </div>
+
+                        <!-- EXCHANGE MATRIX -->
+                        <div class="session-exchange-box">
+                            <div class="exchange-half">
+                                <small>🟢 You Learn from ${escapeHtml(other.name)}</small>
+                                <strong style="color:#7dd3fc">${escapeHtml(partnerTeaches)}</strong>
+                            </div>
+                            <div class="exchange-divider">⇄</div>
+                            <div class="exchange-half">
+                                <small>🟣 You Teach to ${escapeHtml(other.name)}</small>
+                                <strong style="color:#c084fc">${escapeHtml(youTeach)}</strong>
+                            </div>
+                        </div>
+
+                        <div class="session-meta-strip">
+                            <div>
+                                <span>⏰ <strong>Time:</strong> ${escapeHtml(time)}</span>
+                                ${q.session_notes ? `<span style="margin-left:12px">💬 <em>"${escapeHtml(q.session_notes)}"</em></span>` : ""}
+                            </div>
+                        </div>
+
+                        <div class="session-actions-row">
+                            ${actionsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function loadRequests() {
+            try {
+                _allQuests = await apiFetch("/quests/my", { headers: getAuthHeaders() });
+                renderRequests();
+            } catch (err) {
+                document.getElementById("requestList").innerHTML = "<p style='color:#ef4444;text-align:center'>Could not load sessions.</p>";
+            }
+        }
+
+        async function init() {
+            _currentUser = await apiFetch("/auth/me", { headers: getAuthHeaders() });
+
+            // Sidebar
+            document.getElementById("sidebar-name").textContent = _currentUser.name;
+            const deptCode = getDepartmentShort(_currentUser.department);
+            document.getElementById("sidebar-meta").textContent =
+                `${deptCode}${_currentUser.year ? " • " + _currentUser.year + getYearSuffix(_currentUser.year) + " Year" : ""}`;
+            document.getElementById("header-avatar").textContent = getInitials(_currentUser.name);
+            document.getElementById("sidebar-avatar").textContent = getInitials(_currentUser.name);
+
+            // Populate my offer skills
+            populateMyTeachableSkills();
+
+            // Load users for dropdown
+            _allUsers = await apiFetch("/users/?limit=100", { headers: getAuthHeaders() });
+            const studentSel = document.getElementById("student");
+            studentSel.innerHTML = '<option value="">Select a student...</option>';
+            
+            _allUsers.filter(u => String(u._id) !== String(_currentUser._id)).forEach(u => {
+                const opt = document.createElement("option");
+                opt.value = u._id;
+                const dShort = getDepartmentShort(u.department);
+                const teaches = (u.skills_teach || []).map(s => s.skill_name).slice(0, 3).join(", ");
+                opt.textContent = `${u.name} [${dShort}] (${u.email}) — Teaches: ${teaches || "Skills"}`;
+                studentSel.appendChild(opt);
+            });
+
+            // Set default date to today
+            document.getElementById("sessionDate").valueAsDate = new Date();
+            document.getElementById("sessionTime").value = "17:00";
+
+            // Check URL query parameters (e.g. sessions.html?studentId=...&skill=...)
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetStudentId = urlParams.get("studentId");
+            const targetSkill = urlParams.get("skill");
+
+            if (targetStudentId) {
+                studentSel.value = targetStudentId;
+                const event = new Event('change');
+                studentSel.dispatchEvent(event);
+
+                if (targetSkill) {
+                    setTimeout(() => {
+                        const skillSel = document.getElementById("skill");
+                        skillSel.value = targetSkill;
+                    }, 50);
+                }
+            }
+
+            await loadRequests();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        init().catch(err => {
+            if (err.message && err.message.includes("401")) window.location.href = "login.html";
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | SkillSwap</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            🔄 Skill<span>Swap</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="login.html">Login</a>
+        </div>
+    </nav>
+
+    <section class="auth-section">
+        <div class="auth-card" style="max-width:560px">
+            <div class="auth-header">
+                <div class="auth-logo">🚀</div>
+                <h1>Create your account</h1>
+                <p>Join your peer learning community</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" placeholder="you@college.edu" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Year of Study</label>
+                        <select id="year" required>
+                            <option value="">Select Year</option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Department / Branch</label>
+                    <select id="department" required>
+                        <option value="">Select Your Department</option>
+                        <option value="AIDS">Artificial Intelligence & Data Science (AIDS)</option>
+                        <option value="CSE">Computer Science & Engineering (CSE)</option>
+                        <option value="ECE">Electronics & Communication Engineering (ECE)</option>
+                        <option value="EEE">Electrical & Electronics Engineering (EEE)</option>
+                        <option value="MECH">Mechanical Engineering (MECH)</option>
+                        <option value="IT">Information Technology (IT)</option>
+                        <option value="CIVIL">Civil Engineering (CIVIL)</option>
+                        <option value="BIOTECH">Biotechnology Engineering (BIOTECH)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Create a secure password" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label>Skills You Can Teach</label>
+                    <input type="text" id="teachSkills" placeholder="Example: Python, CAD, React, UI/UX" required>
+                    <small style="color:#94a3b8;font-size:0.75rem;display:block;margin-top:2px">Separate multiple skills with commas</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Skills You Want to Learn</label>
+                    <input type="text" id="learnSkills" placeholder="Example: Machine Learning, SolidWorks, Figma" required>
+                    <small style="color:#94a3b8;font-size:0.75rem;display:block;margin-top:2px">Separate multiple skills with commas</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Your Available Free Day & Time Slot</label>
+                    <div class="form-row" style="margin-bottom:0.5rem">
+                        <select id="availDays" required>
+                            <option value="Friday" selected>Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                        </select>
+                        <select id="availTime" required>
+                            <option value="09:00-12:00">🌅 Morning (09:00 – 12:00)</option>
+                            <option value="14:00-17:00">☀️ Afternoon (14:00 – 17:00)</option>
+                            <option value="17:00-20:00" selected>🌆 Evening (17:00 – 20:00)</option>
+                            <option value="20:00-22:00">🌙 Night (20:00 – 22:00)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-btn">Create Account →</button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account? <a href="login.html">Login</a>
+            </p>
+        </div>
+    </section>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>
